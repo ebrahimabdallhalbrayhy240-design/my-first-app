@@ -8,8 +8,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout repository
+      - name: Checkout code
         uses: actions/checkout@v4
 
       - name: Setup Node.js
@@ -23,27 +24,24 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Prepare www folder and Capacitor project
+      - name: Prepare web app and Capacitor
         run: |
           mkdir -p www
-          cp -r * www/ 2>/dev/null || true
-          rm -rf www/www
+          cp -r . www/ 2>/dev/null || true
+          rm -rf www/www www/.git www/.github www/node_modules www/android 2>/dev/null || true
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "My First App" "com.ebrahim.myfirstapp" --web-dir=www
+          npx cap init "My First App" "com.example.myfirstapp" --web-dir www
           npx cap add android
-          npx cap copy android
+          npx cap sync android
 
-      - name: Build APK
+      - name: Build Debug APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --stacktrace
 
-      - name: Upload APK artifact
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: my-first-app-apk
