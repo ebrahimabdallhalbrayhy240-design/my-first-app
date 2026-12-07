@@ -26,12 +26,23 @@ jobs:
 
       - name: Prepare web app and Capacitor
         run: |
+          mkdir -p app_src
+          cp -r . app_src/ 2>/dev/null || true
+          rm -rf app_src/.git app_src/.github app_src/node_modules app_src/android app_src/www app_src/app_src 2>/dev/null || true
           mkdir -p www
-          cp -r . www/ 2>/dev/null || true
-          rm -rf www/www www/.git www/.github www/node_modules www/android 2>/dev/null || true
+          cp -r app_src/* www/ 2>/dev/null || true
+          if [ ! -f www/index.html ]; then
+            echo "<h1>My First App</h1>" > www/index.html
+          fi
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "My First App" "com.example.myfirstapp" --web-dir www
+          cat << 'CAPEOF' > capacitor.config.json
+          {
+            "appId": "com.example.myfirstapp",
+            "appName": "My First App",
+            "webDir": "www"
+          }
+          CAPEOF
           npx cap add android
           npx cap sync android
 
@@ -39,7 +50,7 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace
+          ./gradlew assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
