@@ -38,12 +38,12 @@ jobs:
           }
           PKG
 
-      - name: Install and add Android
+      - name: Install, add Android, and apply icon & name
         run: |
           npm install --no-audit --no-fund
           npx cap add android
           npx cap sync android
-          node -e 'const fs=require("fs");const p="android/app/src/main/AndroidManifest.xml";let s=fs.readFileSync(p,"utf8");if(!s.includes("ACCESS_FINE_LOCATION")){s=s.replace("<manifest ","<manifest ");s=s.replace("</manifest>","<uses-permission android:name=\"android.permission.ACCESS_COARSE_LOCATION\" />\n<uses-permission android:name=\"android.permission.ACCESS_FINE_LOCATION\" />\n</manifest>");}fs.writeFileSync(p,s);'
+          node -e 'const fs=require("fs");const path=require("path");const p="android/app/src/main/AndroidManifest.xml";let s=fs.readFileSync(p,"utf8");if(!s.includes("ACCESS_FINE_LOCATION")){s=s.replace("</manifest>","<uses-permission android:name=\"android.permission.ACCESS_COARSE_LOCATION\" />\n<uses-permission android:name=\"android.permission.ACCESS_FINE_LOCATION\" />\n</manifest>");}fs.writeFileSync(p,s);const strPath="android/app/src/main/res/values/strings.xml";if(fs.existsSync(strPath)){let st=fs.readFileSync(strPath,"utf8");st=st.replace(/>[^<]*<\/string>(\s*<!--\s*app_name\s*-->)?/g,">الطقس</string>");st=st.replace(/(<string name="app_name">)[^<]*(<\/string>)/g,"$1الطقس$2");fs.writeFileSync(strPath,st);}const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0284c7"/><stop offset="55%" stop-color="#0ea5e9"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient></defs><rect width="512" height="512" rx="115" fill="url(#bg)"/><circle cx="325" cy="185" r="78" fill="#facc15"/><path d="M168 355h186c42 0 74-28 74-66 0-35-26-63-61-66-12-46-54-79-105-79-59 0-107 48-107 107 0 5 0 9 1 13-33 6-57 34-57 68 0 38 30 68 68 68z" fill="#ffffff"/></svg>`;const resDir="android/app/src/main/res";for(const d of fs.readdirSync(resDir)){if(d.startsWith("mipmap")){const full=path.join(resDir,d);for(const f of fs.readdirSync(full)){if(f.endsWith(".png")){fs.writeFileSync(path.join(full,f),Buffer.from(svg));}}}}'
 
       - name: Build APK
         run: |

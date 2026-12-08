@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SkyPulse Weather</title>
+  <title>الطقس</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -17,34 +17,33 @@
       font-family: 'Cairo', system-ui, sans-serif;
       color: #ffffff;
       overflow-x: hidden;
-      background: #0b132b;
+      background: #091326;
     }
 
-    /* خلفية المشهد المتحرك */
     .sky-stage {
       position: fixed;
       inset: 0;
       z-index: 0;
       transition: background 1.2s ease;
-      background: linear-gradient(180deg, #070d21 0%, #132247 55%, #1d3557 100%);
+      background: linear-gradient(180deg, #060c1f 0%, #102044 52%, #1b365d 100%);
       overflow: hidden;
       pointer-events: none;
     }
 
     .sky-stage.morning {
-      background: linear-gradient(180deg, #2b6cb0 0%, #63b3ed 48%, #fbd38d 100%);
+      background: linear-gradient(180deg, #1d4ed8 0%, #38bdf8 50%, #fde68a 100%);
     }
 
     .sky-stage.day {
-      background: linear-gradient(180deg, #1e6091 0%, #34a0a4 55%, #99d98c 100%);
+      background: linear-gradient(180deg, #0f4c81 0%, #0ea5e9 52%, #67e8f9 100%);
     }
 
     .sky-stage.sunset {
-      background: linear-gradient(180deg, #2d1b4e 0%, #8c2d53 45%, #f48c06 100%);
+      background: linear-gradient(180deg, #241242 0%, #9d174d 48%, #fb923c 100%);
     }
 
     .sky-stage.rainy {
-      background: linear-gradient(180deg, #18222f 0%, #2c3e50 55%, #4a607a 100%);
+      background: linear-gradient(180deg, #111827 0%, #1e293b 55%, #334155 100%);
     }
 
     #fx-canvas {
@@ -56,25 +55,31 @@
 
     .celestial-orb {
       position: absolute;
-      top: 52px;
-      left: 28px;
-      width: 74px;
-      height: 74px;
+      top: 46px;
+      left: 26px;
+      width: 78px;
+      height: 78px;
       border-radius: 50%;
       transition: all 1s ease;
-      box-shadow: 0 0 36px rgba(255, 243, 176, 0.55);
-      background: radial-gradient(circle at 35% 35%, #fffdf0, #fde68a);
+      background: radial-gradient(circle at 35% 35%, #fffef5, #fde047);
+      box-shadow: 0 0 42px rgba(250, 204, 21, 0.55);
+      animation: floatOrb 5s ease-in-out infinite;
     }
 
     .sky-stage.night .celestial-orb {
-      background: radial-gradient(circle at 35% 35%, #f8fafc, #cbd5e1);
-      box-shadow: 0 0 28px rgba(226, 232, 240, 0.45);
+      background: radial-gradient(circle at 32% 32%, #ffffff, #cbd5e1);
+      box-shadow: 0 0 32px rgba(226, 232, 240, 0.45);
     }
 
     .sky-stage.sunset .celestial-orb {
-      background: radial-gradient(circle, #ffbe0b, #fb5607);
-      box-shadow: 0 0 42px rgba(251, 86, 7, 0.7);
-      top: 110px;
+      background: radial-gradient(circle at 40% 40%, #fde047, #f97316, #db2777);
+      box-shadow: 0 0 48px rgba(251, 146, 60, 0.72);
+      top: 96px;
+    }
+
+    @keyframes floatOrb {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
     }
 
     .app-wrap {
@@ -82,17 +87,18 @@
       z-index: 2;
       max-width: 720px;
       margin: 0 auto;
-      padding: 16px 14px 40px;
+      padding: 16px 14px 42px;
     }
 
     .glass {
-      background: rgba(10, 18, 34, 0.52);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 22px;
-      padding: 16px;
+      background: linear-gradient(155deg, rgba(13, 25, 48, 0.62), rgba(15, 36, 62, 0.44));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 24px;
+      padding: 17px;
       margin-bottom: 14px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24);
     }
 
     .header-top {
@@ -100,48 +106,56 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
     .city-name {
       margin: 0;
-      font-size: 1.3rem;
+      font-size: 1.32rem;
       font-weight: 800;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
     }
 
     .gps-btn {
-      background: rgba(255, 255, 255, 0.18);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.32), rgba(14, 165, 233, 0.2));
       color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      border-radius: 12px;
-      padding: 7px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      border-radius: 13px;
+      padding: 7px 13px;
       font-family: 'Cairo', sans-serif;
       font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
     }
 
+    .gps-btn:active { transform: scale(0.96); }
+
     .clock-row {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
+      align-items: center;
       flex-wrap: wrap;
-      gap: 8px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-      margin-bottom: 14px;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      margin-bottom: 15px;
     }
 
     .live-clock {
-      font-size: 1.55rem;
+      font-size: 1.48rem;
       font-weight: 800;
       direction: ltr;
+      color: #fef08a;
       font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 12px rgba(254, 240, 138, 0.28);
     }
 
     .dates-box {
       font-size: 0.85rem;
-      opacity: 0.92;
+      line-height: 1.5;
+      opacity: 0.95;
       text-align: left;
     }
 
@@ -150,51 +164,72 @@
       justify-content: space-between;
       align-items: center;
       gap: 12px;
+      padding: 4px 2px;
     }
 
     .temp-big {
-      font-size: 3.1rem;
+      font-size: 3.25rem;
       font-weight: 800;
       line-height: 1;
       direction: ltr;
+      background: linear-gradient(180deg, #ffffff 15%, #bae6fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
     .cond-label {
-      font-size: 1.05rem;
+      font-size: 1.08rem;
       font-weight: 700;
-      margin-top: 4px;
+      margin-top: 6px;
+      color: #f0f9ff;
+    }
+
+    .mood-pill {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.22);
     }
 
     .metrics {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 14px;
+      gap: 9px;
+      margin-top: 15px;
     }
 
     .metric {
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 15px;
       padding: 10px 8px;
       text-align: center;
     }
 
     .metric-val {
       font-weight: 800;
-      font-size: 0.98rem;
+      font-size: 1rem;
       direction: ltr;
+      color: #e0f2fe;
     }
 
     .metric-lbl {
-      font-size: 0.76rem;
-      opacity: 0.82;
+      font-size: 0.78rem;
+      opacity: 0.85;
       margin-top: 2px;
     }
 
     .sec-title {
       margin: 0 0 12px;
-      font-size: 1rem;
+      font-size: 1.02rem;
       font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .hourly-strip {
@@ -205,28 +240,34 @@
     }
 
     .hour-card {
-      min-width: 76px;
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 15px;
+      min-width: 78px;
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
       padding: 10px 8px;
       text-align: center;
       flex-shrink: 0;
     }
 
+    .hour-card:first-child {
+      background: rgba(56, 189, 248, 0.26);
+      border-color: rgba(125, 211, 252, 0.55);
+    }
+
     .hour-time {
       font-size: 0.78rem;
-      opacity: 0.88;
+      opacity: 0.9;
       direction: ltr;
     }
 
     .hour-icon {
-      font-size: 1.25rem;
-      margin: 4px 0;
+      font-size: 1.28rem;
+      margin: 5px 0;
     }
 
     .hour-temp {
       font-weight: 800;
-      font-size: 0.92rem;
+      font-size: 0.95rem;
       direction: ltr;
     }
 
@@ -234,17 +275,18 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 12px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.08);
+      padding: 11px 13px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       margin-bottom: 8px;
       font-size: 0.9rem;
     }
 
     .status-line {
       font-size: 0.8rem;
-      opacity: 0.82;
-      margin-top: 6px;
+      opacity: 0.86;
+      margin-top: 10px;
     }
   </style>
 </head>
@@ -273,8 +315,9 @@
         <div>
           <div class="temp-big" id="temp-now">--°</div>
           <div class="cond-label" id="cond-now">جاري جلب الطقس...</div>
+          <div class="mood-pill" id="mood-pill">أجواء هادئة</div>
         </div>
-        <div id="scene-badge" style="font-size:2.4rem;">🌙</div>
+        <div id="scene-badge" style="font-size:2.6rem;">🌙</div>
       </div>
 
       <div class="metrics">
@@ -296,18 +339,18 @@
     </section>
 
     <section class="glass">
-      <h2 class="sec-title">توقعات الساعات القادمة</h2>
+      <h2 class="sec-title">🕒 توقعات الساعات القادمة</h2>
       <div class="hourly-strip" id="hourly-box"></div>
     </section>
 
     <section class="glass">
-      <h2 class="sec-title">توقعات الأيام القادمة</h2>
+      <h2 class="sec-title">📅 توقعات الأيام القادمة</h2>
       <div id="daily-box"></div>
     </section>
   </main>
 
   <script>
-    let fxMode = 'night'; // night | morning | day | sunset | rainy
+    let fxMode = 'night';
     let particles = [];
     let canvas, ctx;
 
@@ -346,11 +389,11 @@
 
     function buildParticles() {
       particles = [];
-      for (let i = 0; i < 95; i++) {
+      for (let i = 0; i < 110; i++) {
         particles.push({
           x: Math.random() * canvas.width,
           y: Math.random() * canvas.height,
-          r: 1 + Math.random() * 2.2,
+          r: 1 + Math.random() * 2.3,
           vy: 0.6 + Math.random() * 1.4,
           vx: -0.4 + Math.random() * 0.8,
           phase: Math.random() * Math.PI * 2
@@ -363,38 +406,37 @@
 
       if (fxMode === 'night') {
         for (const p of particles) {
-          p.phase += 0.03;
-          const alpha = 0.35 + 0.65 * Math.abs(Math.sin(p.phase));
+          p.phase += 0.035;
+          const alpha = 0.3 + 0.7 * Math.abs(Math.sin(p.phase));
           ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
           ctx.fill();
         }
       } else if (fxMode === 'rainy') {
-        ctx.strokeStyle = 'rgba(219, 234, 254, 0.55)';
-        ctx.lineWidth = 1.4;
+        ctx.strokeStyle = 'rgba(224, 242, 254, 0.62)';
+        ctx.lineWidth = 1.5;
         for (const p of particles) {
           ctx.beginPath();
           ctx.moveTo(p.x, p.y);
-          ctx.lineTo(p.x - 2.5, p.y + 13);
+          ctx.lineTo(p.x - 3, p.y + 14);
           ctx.stroke();
-          p.y += 8.5;
-          p.x -= 1.5;
+          p.y += 9;
+          p.x -= 1.6;
           if (p.y > canvas.height) {
-            p.y = -15;
+            p.y = -16;
             p.x = Math.random() * canvas.width;
           }
           if (p.x < 0) p.x = canvas.width;
         }
       } else {
-        // غيوم خفيفة متحركة نهاراً أو شروقاً أو غروباً
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
-        for (let i = 0; i < 6; i++) {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+        for (let i = 0; i < 7; i++) {
           const p = particles[i];
-          p.x += 0.25;
-          if (p.x > canvas.width + 90) p.x = -90;
+          p.x += 0.32;
+          if (p.x > canvas.width + 100) p.x = -100;
           ctx.beginPath();
-          ctx.ellipse(p.x, 90 + i * 28, 52, 16, 0, 0, Math.PI * 2);
+          ctx.ellipse(p.x, 85 + i * 26, 56, 17, 0, 0, Math.PI * 2);
           ctx.fill();
         }
       }
@@ -405,6 +447,7 @@
     function applyAtmosphere(code, isDay) {
       const stage = document.getElementById('sky-stage');
       const badge = document.getElementById('scene-badge');
+      const mood = document.getElementById('mood-pill');
       const hour = new Date().getHours();
 
       stage.classList.remove('night', 'morning', 'day', 'sunset', 'rainy');
@@ -414,6 +457,7 @@
         fxMode = 'rainy';
         stage.classList.add('rainy');
         badge.textContent = '🌧️';
+        mood.textContent = 'أجواء ممطرة';
         return;
       }
 
@@ -421,18 +465,22 @@
         fxMode = 'night';
         stage.classList.add('night');
         badge.textContent = '✨';
+        mood.textContent = 'ليل هادئ ونجوم';
       } else if (hour >= 5 && hour < 8) {
         fxMode = 'morning';
         stage.classList.add('morning');
         badge.textContent = '🌅';
+        mood.textContent = 'إشراقة الصباح';
       } else if (hour >= 16 && hour < 20) {
         fxMode = 'sunset';
         stage.classList.add('sunset');
         badge.textContent = '🌇';
+        mood.textContent = 'غروب المساء';
       } else {
         fxMode = 'day';
         stage.classList.add('day');
         badge.textContent = '☀️';
+        mood.textContent = 'أجواء النهار';
       }
     }
 
@@ -493,7 +541,6 @@
 
         applyAtmosphere(cur.weather_code, cur.is_day === 1);
 
-        // الساعات القادمة
         const hourlyBox = document.getElementById('hourly-box');
         hourlyBox.innerHTML = '';
         const hTimes = data.hourly.time || [];
@@ -514,7 +561,6 @@
           `;
         }
 
-        // الأيام القادمة
         const dailyBox = document.getElementById('daily-box');
         dailyBox.innerHTML = '';
         const dDates = data.daily.time || [];
@@ -544,8 +590,8 @@
     function locateMe() {
       document.getElementById('status-msg').textContent = 'جاري تحديد موقعك عبر GPS...';
       if (!navigator.geolocation) {
-        document.getElementById('city-title').textContent = 'العدين — اليمن';
-        loadWeather(13.97, 44.08);
+        document.getElementById('city-title').textContent = 'عدن — اليمن';
+        loadWeather(12.78, 45.04);
         return;
       }
 
