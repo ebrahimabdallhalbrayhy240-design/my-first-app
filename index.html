@@ -4,505 +4,622 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0b3d2e" />
-  <title>سكينة</title>
+  <title>مواقيت الصلاة</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@600;700&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --emerald-950: #07291e;
-      --emerald-900: #0b3d2e;
-      --emerald-700: #15624a;
-      --emerald-100: #e5f1ec;
-      --emerald-50: #f4f8f6;
-      --gold-500: #c79a3b;
-      --gold-100: #fbf3e1;
-      --paper: #f7f5f0;
-      --surface: #ffffff;
-      --ink: #17221d;
-      --muted: #5b6a63;
-      --line: #e6ebe8;
-      --shadow: 0 10px 28px rgba(11, 61, 46, 0.08);
-      --shadow-sm: 0 4px 14px rgba(11, 61, 46, 0.05);
+      --bg: #f4f2ec;
+      --card: #ffffff;
+      --primary: #0b3d2e;
+      --primary-light: #165e47;
+      --soft: #eef5f1;
+      --gold: #b8892c;
+      --gold-bg: #fcf6e8;
+      --text: #16221c;
+      --muted: #5d6c64;
+      --border: #e2ebe6;
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     body {
       margin: 0;
-      background: var(--paper);
-      color: var(--ink);
-      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
-      line-height: 1.65;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Cairo', system-ui, sans-serif;
       padding-bottom: 36px;
     }
 
-    .topbar {
-      background: linear-gradient(155deg, var(--emerald-950) 0%, var(--emerald-900) 58%, var(--emerald-700) 100%);
-      color: #ffffff;
-      padding: 26px 20px 44px;
-      border-bottom-left-radius: 28px;
-      border-bottom-right-radius: 28px;
-      box-shadow: var(--shadow);
-      position: relative;
-      overflow: hidden;
+    header {
+      background: linear-gradient(150deg, #07281e, var(--primary), var(--primary-light));
+      color: #fff;
+      padding: 22px 18px 42px;
+      border-bottom-left-radius: 26px;
+      border-bottom-right-radius: 26px;
+      box-shadow: 0 10px 24px rgba(11, 61, 46, 0.16);
     }
 
-    .topbar::after {
-      content: "";
-      position: absolute;
-      inset-inline-end: -45px;
-      top: -45px;
-      width: 160px;
-      height: 160px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.05);
-      pointer-events: none;
-    }
-
-    .brand-row {
+    .top-meta {
+      max-width: 700px;
+      margin: 0 auto 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      max-width: 680px;
-      margin: 0 auto 10px;
+      gap: 10px;
     }
 
-    .brand-title {
+    .app-name {
       margin: 0;
       font-family: 'Amiri', serif;
-      font-size: 1.95rem;
-      font-weight: 700;
-      letter-spacing: 0.2px;
-      color: #ffffff;
-    }
-
-    .badge-gold {
-      background: rgba(199, 154, 59, 0.2);
-      border: 1px solid rgba(255, 224, 150, 0.35);
-      color: #ffe8b0;
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 1.85rem;
       font-weight: 700;
     }
 
-    .subtitle {
-      max-width: 680px;
-      margin: 0 auto;
-      font-size: 0.92rem;
-      color: rgba(255, 255, 255, 0.88);
-    }
-
-    .wrap {
-      max-width: 680px;
-      margin: -24px auto 0;
-      padding: 0 16px;
-    }
-
-    .nav-bar {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      background: var(--surface);
-      padding: 6px;
-      border-radius: 18px;
-      border: 1px solid var(--line);
-      box-shadow: var(--shadow-sm);
-      margin-bottom: 18px;
-      position: sticky;
-      top: 10px;
-      z-index: 10;
-    }
-
-    .nav-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-family: 'Cairo', sans-serif;
-      font-size: 0.9rem;
-      font-weight: 700;
-      padding: 10px 8px;
-      border-radius: 13px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .nav-btn.active {
-      background: var(--emerald-900);
-      color: #ffffff;
-      box-shadow: 0 4px 12px rgba(11, 61, 46, 0.22);
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 22px;
-      padding: 18px;
-      margin-bottom: 16px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .section-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .section-title {
-      margin: 0;
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: var(--emerald-900);
-    }
-
-    .controls {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    select.city-picker {
-      flex: 1;
-      font-family: 'Cairo', sans-serif;
-      font-size: 0.92rem;
-      font-weight: 600;
-      color: var(--ink);
-      background: var(--emerald-50);
-      border: 1px solid #d5e2dc;
-      border-radius: 14px;
-      padding: 11px 14px;
-      outline: none;
-    }
-
-    .btn-refresh {
-      font-family: 'Cairo', sans-serif;
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: #ffffff;
-      background: var(--emerald-700);
-      border: none;
-      border-radius: 14px;
-      padding: 11px 16px;
-      cursor: pointer;
-      transition: background 0.2s ease;
-    }
-
-    .btn-refresh:hover {
-      background: var(--emerald-900);
-    }
-
-    .prayer-table {
-      display: grid;
-      gap: 9px;
-    }
-
-    .prayer-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 13px 16px;
-      border-radius: 15px;
-      background: var(--emerald-50);
-      border: 1px solid #e1ece7;
-    }
-
-    .prayer-label {
-      font-weight: 700;
-      font-size: 0.98rem;
-      color: var(--emerald-950);
-    }
-
-    .prayer-clock {
+    .live-clock {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 6px 12px;
+      border-radius: 12px;
       font-weight: 800;
       font-size: 0.95rem;
-      color: var(--emerald-700);
-      background: #ffffff;
-      padding: 4px 12px;
-      border-radius: 10px;
-      border: 1px solid #dce8e2;
       direction: ltr;
       font-variant-numeric: tabular-nums;
     }
 
-    .status-caption {
-      margin: 12px 0 0;
-      font-size: 0.82rem;
-      color: var(--muted);
+    .sub-meta {
+      max-width: 700px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.88rem;
+      opacity: 0.92;
     }
 
-    .dhikr-card {
-      background: var(--surface);
-      border: 1px solid var(--line);
+    .container {
+      max-width: 700px;
+      margin: -22px auto 0;
+      padding: 0 14px;
+    }
+
+    .main-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--card);
+      padding: 6px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.05);
+      margin-bottom: 16px;
+    }
+
+    .main-tab {
+      border: none;
+      background: transparent;
+      padding: 10px 6px;
+      border-radius: 13px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .main-tab.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
       border-radius: 20px;
-      padding: 18px;
+      padding: 16px;
       margin-bottom: 14px;
-      box-shadow: var(--shadow-sm);
+      box-shadow: 0 3px 12px rgba(0,0,0,0.03);
+    }
+
+    .next-banner {
+      background: var(--gold-bg);
+      border: 1px solid #ead5a2;
+      border-radius: 15px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      color: #6b4c10;
+    }
+
+    .city-controls {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    select, button.btn {
+      font-family: 'Cairo', sans-serif;
+      border-radius: 13px;
+      font-size: 0.92rem;
+    }
+
+    select {
+      flex: 1;
+      padding: 10px 12px;
+      background: var(--soft);
+      border: 1px solid #d5e3dc;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    button.btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .prayer-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .prayer-box {
+      background: var(--soft);
+      border: 1px solid #dce9e2;
+      border-radius: 15px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .prayer-box.next {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .prayer-box.next .p-time {
+      color: #ffe7ad;
+    }
+
+    .p-name {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .p-time {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--primary-light);
+      direction: ltr;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sub-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 14px;
+    }
+
+    .sub-tab {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .sub-tab.active {
+      background: var(--primary-light);
+      color: #fff;
+      border-color: var(--primary-light);
+    }
+
+    .dhikr-box {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #fcfdfb;
     }
 
     .dhikr-ar {
       font-family: 'Amiri', serif;
-      font-size: 1.45rem;
-      font-weight: 700;
-      color: var(--emerald-950);
-      margin: 0 0 12px;
+      font-size: 1.38rem;
       line-height: 1.9;
+      margin: 0 0 10px;
+      color: var(--text);
     }
 
-    .progress-track {
-      height: 7px;
-      background: var(--emerald-100);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 14px;
+    .dhikr-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
     }
 
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--emerald-700), var(--gold-500));
-      transition: width 0.25s ease;
+    .count-btn {
+      flex: 1;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      cursor: pointer;
     }
 
-    .dhikr-actions {
+    .reset-btn {
+      background: var(--soft);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .surah-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      margin-bottom: 9px;
+      cursor: pointer;
+    }
+
+    .surah-title {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--primary);
+    }
+
+    .surah-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .reader-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
     }
 
-    .btn-tasbeeh {
-      flex: 1;
-      font-family: 'Cairo', sans-serif;
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: #ffffff;
-      background: var(--emerald-900);
-      border: none;
-      border-radius: 14px;
-      padding: 11px 16px;
-      cursor: pointer;
-    }
-
-    .btn-reset {
-      font-family: 'Cairo', sans-serif;
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--muted);
-      background: var(--emerald-50);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 11px 14px;
-      cursor: pointer;
-    }
-
-    .quran-box {
-      background: var(--gold-100);
-      border: 1px solid #ecd9ad;
-      border-radius: 18px;
-      padding: 18px;
-      margin-bottom: 14px;
-    }
-
-    .quran-verse {
+    .quran-text {
       font-family: 'Amiri', serif;
-      font-size: 1.48rem;
-      font-weight: 700;
-      color: var(--emerald-950);
-      line-height: 2.05;
-      margin: 0 0 8px;
-      text-align: center;
+      font-size: 1.5rem;
+      line-height: 2.2;
+      text-align: justify;
+      color: var(--text);
     }
 
-    .quran-ref {
-      text-align: center;
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: #8a6419;
+    .muted-note {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 10px;
     }
 
-    .hidden {
-      display: none;
-    }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand-row">
-      <h1 class="brand-title">سكينة</h1>
-      <span class="badge-gold" id="hijri-pill">مواقيت وأذكار</span>
+  <header>
+    <div class="top-meta">
+      <h1 class="app-name">مواقيت الصلاة</h1>
+      <div class="live-clock" id="live-clock">--:--:--</div>
     </div>
-    <p class="subtitle" id="gregorian-line">واجهة هادئة ومنظمة لمواقيت الصلاة والأذكار والقرآن</p>
+    <div class="sub-meta">
+      <span id="hijri-date">التاريخ الهجري: --</span>
+      <span id="location-label">صنعاء — اليمن</span>
+    </div>
   </header>
 
-  <main class="wrap">
-    <nav class="nav-bar" aria-label="أقسام التطبيق">
-      <button class="nav-btn active" id="btn-prayers" onclick="showPage('prayers')">المواقيت</button>
-      <button class="nav-btn" id="btn-adhkar" onclick="showPage('adhkar')">الأذكار</button>
-      <button class="nav-btn" id="btn-quran" onclick="showPage('quran')">القرآن</button>
-    </nav>
+  <main class="container">
+    <div class="main-tabs">
+      <button class="main-tab active" id="tab-prayers" onclick="switchMain('prayers')">المواقيت</button>
+      <button class="main-tab" id="tab-adhkar" onclick="switchMain('adhkar')">الأذكار</button>
+      <button class="main-tab" id="tab-quran" onclick="switchMain('quran')">القرآن</button>
+    </div>
 
-    <section id="page-prayers">
+    <!-- قسم المواقيت -->
+    <section id="sec-prayers">
       <div class="card">
-        <div class="section-head">
-          <h2 class="section-title">مواقيت الصلاة اليوم</h2>
+        <div class="next-banner" id="next-prayer-banner">
+          <span>الصلاة القادمة: <strong id="next-prayer-name">--</strong></span>
+          <span id="next-prayer-time">--:--</span>
         </div>
 
-        <div class="controls">
-          <select class="city-picker" id="city-picker" onchange="fetchTimes()">
-            <option value="Sanaa|Yemen">صنعاء — اليمن</option>
-            <option value="Aden|Yemen">عدن — اليمن</option>
-            <option value="Taiz|Yemen">تعز — اليمن</option>
-            <option value="Mecca|Saudi Arabia">مكة المكرمة — السعودية</option>
-            <option value="Medina|Saudi Arabia">المدينة المنورة — السعودية</option>
-            <option value="Riyadh|Saudi Arabia">الرياض — السعودية</option>
-            <option value="Cairo|Egypt">القاهرة — مصر</option>
+        <div class="city-controls">
+          <select id="city-select" onchange="loadPrayerTimes()">
+            <option value="Sanaa|Yemen|صنعاء — اليمن">صنعاء — اليمن</option>
+            <option value="Aden|Yemen|عدن — اليمن">عدن — اليمن</option>
+            <option value="Taiz|Yemen|تعز — اليمن">تعز — اليمن</option>
+            <option value="Mecca|Saudi Arabia|مكة المكرمة — السعودية">مكة المكرمة — السعودية</option>
+            <option value="Medina|Saudi Arabia|المدينة المنورة — السعودية">المدينة المنورة — السعودية</option>
+            <option value="Riyadh|Saudi Arabia|الرياض — السعودية">الرياض — السعودية</option>
+            <option value="Cairo|Egypt|القاهرة — مصر">القاهرة — مصر</option>
           </select>
-          <button class="btn-refresh" onclick="fetchTimes()">تحديث</button>
+          <button class="btn" onclick="loadPrayerTimes()">تحديث</button>
         </div>
 
-        <div class="prayer-table">
-          <div class="prayer-row"><span class="prayer-label">الفجر</span><span class="prayer-clock" id="p-Fajr">--:--</span></div>
-          <div class="prayer-row"><span class="prayer-label">الشروق</span><span class="prayer-clock" id="p-Sunrise">--:--</span></div>
-          <div class="prayer-row"><span class="prayer-label">الظهر</span><span class="prayer-clock" id="p-Dhuhr">--:--</span></div>
-          <div class="prayer-row"><span class="prayer-label">العصر</span><span class="prayer-clock" id="p-Asr">--:--</span></div>
-          <div class="prayer-row"><span class="prayer-label">المغرب</span><span class="prayer-clock" id="p-Maghrib">--:--</span></div>
-          <div class="prayer-row"><span class="prayer-label">العشاء</span><span class="prayer-clock" id="p-Isha">--:--</span></div>
+        <div class="prayer-grid">
+          <div class="prayer-box" id="box-Fajr"><span class="p-name">الفجر</span><span class="p-time" id="t-Fajr">--:--</span></div>
+          <div class="prayer-box" id="box-Sunrise"><span class="p-name">الشروق</span><span class="p-time" id="t-Sunrise">--:--</span></div>
+          <div class="prayer-box" id="box-Dhuhr"><span class="p-name">الظهر</span><span class="p-time" id="t-Dhuhr">--:--</span></div>
+          <div class="prayer-box" id="box-Asr"><span class="p-name">العصر</span><span class="p-time" id="t-Asr">--:--</span></div>
+          <div class="prayer-box" id="box-Maghrib"><span class="p-name">المغرب</span><span class="p-time" id="t-Maghrib">--:--</span></div>
+          <div class="prayer-box" id="box-Isha"><span class="p-name">العشاء</span><span class="p-time" id="t-Isha">--:--</span></div>
         </div>
 
-        <p class="status-caption" id="times-status">جاري تحميل المواقيت...</p>
+        <p class="muted-note" id="prayer-status">جاري تحميل مواقيت الصلاة...</p>
       </div>
     </section>
 
-    <section id="page-adhkar" class="hidden">
-      <div id="adhkar-list"></div>
+    <!-- قسم الأذكار -->
+    <section id="sec-adhkar" class="hidden">
+      <div class="card">
+        <div class="sub-tabs">
+          <button class="sub-tab active" id="sub-morning" onclick="switchAdhkarCat('morning')">أذكار الصباح</button>
+          <button class="sub-tab" id="sub-evening" onclick="switchAdhkarCat('evening')">أذكار المساء</button>
+          <button class="sub-tab" id="sub-prayer" onclick="switchAdhkarCat('prayer')">أذكار الصلاة</button>
+        </div>
+        <div id="adhkar-list"></div>
+      </div>
     </section>
 
-    <section id="page-quran" class="hidden">
-      <div class="card">
-        <div class="section-head">
-          <h2 class="section-title">آيات مختارة للسكينة</h2>
-        </div>
+    <!-- قسم القرآن -->
+    <section id="sec-quran" class="hidden">
+      <div class="card" id="surah-list-card">
+        <h3 style="margin:0 0 12px; color:var(--primary);">اختر سورة للقراءة</h3>
+        <div id="surah-list"></div>
+      </div>
 
-        <div class="quran-box">
-          <p class="quran-verse">﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾</p>
-          <div class="quran-ref">سورة الرعد • الآية 28</div>
+      <div class="card hidden" id="surah-reader-card">
+        <div class="reader-header">
+          <strong id="reader-title" style="color:var(--primary); font-size:1.1rem;">السورة</strong>
+          <button class="reset-btn" onclick="backToSurahs()">قائمة السور</button>
         </div>
-
-        <div class="quran-box">
-          <p class="quran-verse">﴿ إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا ﴾</p>
-          <div class="quran-ref">سورة النساء • الآية 103</div>
-        </div>
-
-        <div class="quran-box">
-          <p class="quran-verse">﴿ رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ ﴾</p>
-          <div class="quran-ref">سورة البقرة • الآية 201</div>
-        </div>
+        <div class="quran-text" id="reader-body">جاري تحميل السورة...</div>
       </div>
     </section>
   </main>
 
   <script>
-    const items = [
-      { id: 'a1', text: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ ، سُبْحَانَ اللَّهِ الْعَظِيمِ', goal: 33 },
-      { id: 'a2', text: 'الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ', goal: 33 },
-      { id: 'a3', text: 'اللَّهُ أَكْبَرُ كَبِيرًا وَالْحَمْدُ لِلَّهِ كَثِيرًا', goal: 33 },
-      { id: 'a4', text: 'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ الَّذِي لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ وَأَتُوبُ إِلَيْهِ', goal: 100 }
+    const adhkarCategories = {
+      morning: [
+        { id: 'm1', text: 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ', goal: 1 },
+        { id: 'm2', text: 'اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ', goal: 1 },
+        { id: 'm3', text: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ', goal: 100 },
+        { id: 'm4', text: 'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ', goal: 100 }
+      ],
+      evening: [
+        { id: 'e1', text: 'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ', goal: 1 },
+        { id: 'e2', text: 'اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ الْمَصِيرُ', goal: 1 },
+        { id: 'e3', text: 'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ', goal: 3 },
+        { id: 'e4', text: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ', goal: 100 }
+      ],
+      prayer: [
+        { id: 'p1', text: 'أَسْتَغْفِرُ اللَّهَ (ثلاثاً) اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ', goal: 1 },
+        { id: 'p2', text: 'سُبْحَانَ اللَّهِ', goal: 33 },
+        { id: 'p3', text: 'الْحَمْدُ لِلَّهِ', goal: 33 },
+        { id: 'p4', text: 'اللَّهُ أَكْبَرُ', goal: 33 }
+      ]
+    };
+
+    const surahs = [
+      { num: 1, name: 'سورة الفاتحة', ayahs: 7 },
+      { num: 36, name: 'سورة يس', ayahs: 83 },
+      { num: 55, name: 'سورة الرحمن', ayahs: 78 },
+      { num: 56, name: 'سورة الواقعة', ayahs: 96 },
+      { num: 67, name: 'سورة الملك', ayahs: 30 },
+      { num: 112, name: 'سورة الإخلاص', ayahs: 4 },
+      { num: 113, name: 'سورة الفلق', ayahs: 5 },
+      { num: 114, name: 'سورة الناس', ayahs: 6 }
     ];
 
-    const state = { a1: 0, a2: 0, a3: 0, a4: 0 };
+    const counts = {};
+    let currentCat = 'morning';
+    let latestTimings = null;
 
-    function showPage(name) {
-      ['prayers', 'adhkar', 'quran'].forEach(p => {
-        document.getElementById('page-' + p).classList.toggle('hidden', p !== name);
-        document.getElementById('btn-' + p).classList.toggle('active', p === name);
+    function updateClock() {
+      const now = new Date();
+      const clockStr = now.toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true
+      });
+      document.getElementById('live-clock').textContent = clockStr;
+      highlightNextPrayer(now);
+    }
+
+    function parseTimeToDate(time24, baseDate) {
+      if (!time24) return null;
+      const clean = time24.split(' ')[0];
+      const [h, m] = clean.split(':').map(Number);
+      if (Number.isNaN(h) || Number.isNaN(m)) return null;
+      const d = new Date(baseDate);
+      d.setHours(h, m, 0, 0);
+      return d;
+    }
+
+    function format12(time24) {
+      if (!time24) return '--:--';
+      const clean = time24.split(' ')[0];
+      const [hStr, mStr] = clean.split(':');
+      let h = parseInt(hStr, 10);
+      const period = h >= 12 ? 'م' : 'ص';
+      h = h % 12 || 12;
+      return `${h}:${mStr} ${period}`;
+    }
+
+    function highlightNextPrayer(now) {
+      if (!latestTimings) return;
+      const order = [
+        { key: 'Fajr', label: 'الفجر' },
+        { key: 'Sunrise', label: 'الشروق' },
+        { key: 'Dhuhr', label: 'الظهر' },
+        { key: 'Asr', label: 'العصر' },
+        { key: 'Maghrib', label: 'المغرب' },
+        { key: 'Isha', label: 'العشاء' }
+      ];
+
+      document.querySelectorAll('.prayer-box').forEach(el => el.classList.remove('next'));
+
+      for (const item of order) {
+        const dt = parseTimeToDate(latestTimings[item.key], now);
+        if (dt && dt > now) {
+          document.getElementById('box-' + item.key).classList.add('next');
+          document.getElementById('next-prayer-name').textContent = item.label;
+          document.getElementById('next-prayer-time').textContent = format12(latestTimings[item.key]);
+          return;
+        }
+      }
+
+      document.getElementById('box-Fajr').classList.add('next');
+      document.getElementById('next-prayer-name').textContent = 'الفجر';
+      document.getElementById('next-prayer-time').textContent = format12(latestTimings.Fajr);
+    }
+
+    function switchMain(tab) {
+      ['prayers', 'adhkar', 'quran'].forEach(t => {
+        document.getElementById('sec-' + t).classList.toggle('hidden', t !== tab);
+        document.getElementById('tab-' + t).classList.toggle('active', t === tab);
       });
     }
 
+    function switchAdhkarCat(cat) {
+      currentCat = cat;
+      ['morning', 'evening', 'prayer'].forEach(c => {
+        document.getElementById('sub-' + c).classList.toggle('active', c === cat);
+      });
+      renderAdhkar();
+    }
+
     function renderAdhkar() {
+      const list = adhkarCategories[currentCat] || [];
       const container = document.getElementById('adhkar-list');
-      container.innerHTML = items.map(item => {
-        const val = state[item.id];
-        const pct = Math.min(100, Math.round((val / item.goal) * 100));
+      container.innerHTML = list.map(item => {
+        const val = counts[item.id] || 0;
         return `
-          <div class="dhikr-card">
+          <div class="dhikr-box">
             <p class="dhikr-ar">${item.text}</p>
-            <div class="progress-track">
-              <div class="progress-fill" style="width: ${pct}%"></div>
-            </div>
-            <div class="dhikr-actions">
-              <button class="btn-tasbeeh" onclick="stepCount('${item.id}')">تسبيح • ${val} / ${item.goal}</button>
-              <button class="btn-reset" onclick="zeroCount('${item.id}')">إعادة</button>
+            <div class="dhikr-row">
+              <button class="count-btn" onclick="incCount('${item.id}')">عدّاد: ${val} / ${item.goal}</button>
+              <button class="reset-btn" onclick="resetCount('${item.id}')">إعادة</button>
             </div>
           </div>
         `;
       }).join('');
     }
 
-    function stepCount(id) {
-      state[id] += 1;
+    function incCount(id) {
+      counts[id] = (counts[id] || 0) + 1;
       renderAdhkar();
     }
 
-    function zeroCount(id) {
-      state[id] = 0;
+    function resetCount(id) {
+      counts[id] = 0;
       renderAdhkar();
     }
 
-    function to12Hour(raw) {
-      if (!raw) return '--:--';
-      const clean = raw.split(' ')[0];
-      const parts = clean.split(':');
-      let hour = parseInt(parts[0], 10);
-      const min = parts[1] || '00';
-      const suffix = hour >= 12 ? 'م' : 'ص';
-      hour = hour % 12;
-      if (hour === 0) hour = 12;
-      return `${hour}:${min} ${suffix}`;
+    function renderSurahList() {
+      const box = document.getElementById('surah-list');
+      box.innerHTML = surahs.map(s => `
+        <div class="surah-item" onclick="openSurah(${s.num}, '${s.name}')">
+          <span class="surah-title">${s.name}</span>
+          <span class="surah-meta">${s.ayahs} آية • قراءة</span>
+        </div>
+      `).join('');
     }
 
-    async function fetchTimes() {
-      const [city, country] = document.getElementById('city-picker').value.split('|');
-      const statusEl = document.getElementById('times-status');
+    async function openSurah(num, name) {
+      document.getElementById('surah-list-card').classList.add('hidden');
+      document.getElementById('surah-reader-card').classList.remove('hidden');
+      document.getElementById('reader-title').textContent = name;
+      const bodyEl = document.getElementById('reader-body');
+      bodyEl.textContent = 'جاري تحميل نص السورة...';
+
+      try {
+        const res = await fetch(`https://api.alquran.cloud/v1/surah/${num}/quran-uthmani`);
+        const json = await res.json();
+        if (json.code === 200 && json.data && Array.isArray(json.data.ayahs)) {
+          bodyEl.innerHTML = json.data.ayahs
+            .map(a => `${a.text} <span style="color:var(--gold); font-weight:700;">﴿${a.numberInSurah}﴾</span>`)
+            .join(' ');
+          return;
+        }
+        throw new Error('bad response');
+      } catch (e) {
+        bodyEl.textContent = 'تعذر تحميل نص السورة الآن؛ تأكد من الاتصال بالإنترنت وحاول مرة أخرى.';
+      }
+    }
+
+    function backToSurahs() {
+      document.getElementById('surah-reader-card').classList.add('hidden');
+      document.getElementById('surah-list-card').classList.remove('hidden');
+    }
+
+    async function loadPrayerTimes() {
+      const [city, country, arLabel] = document.getElementById('city-select').value.split('|');
+      document.getElementById('location-label').textContent = arLabel;
+      const statusEl = document.getElementById('prayer-status');
       statusEl.textContent = 'جاري تحديث المواقيت...';
 
       try {
         const res = await fetch(`https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(city)}&country=${encodeURIComponent(country)}&method=4`);
         const json = await res.json();
         if (json.code === 200 && json.data && json.data.timings) {
-          const t = json.data.timings;
-          document.getElementById('p-Fajr').textContent = to12Hour(t.Fajr);
-          document.getElementById('p-Sunrise').textContent = to12Hour(t.Sunrise);
-          document.getElementById('p-Dhuhr').textContent = to12Hour(t.Dhuhr);
-          document.getElementById('p-Asr').textContent = to12Hour(t.Asr);
-          document.getElementById('p-Maghrib').textContent = to12Hour(t.Maghrib);
-          document.getElementById('p-Isha').textContent = to12Hour(t.Isha);
-
-          const hijri = json.data.date?.hijri;
-          if (hijri && hijri.date) {
-            document.getElementById('hijri-pill').textContent = hijri.date;
+          latestTimings = json.data.timings;
+          ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].forEach(k => {
+            document.getElementById('t-' + k).textContent = format12(latestTimings[k]);
+          });
+          const hijri = json.data.date?.hijri?.date;
+          if (hijri) {
+            document.getElementById('hijri-date').textContent = `هجري: ${hijri}`;
           }
-          const readable = json.data.date?.readable || '';
-          if (readable) {
-            document.getElementById('gregorian-line').textContent = `${city} • ${readable}`;
-          }
-          statusEl.textContent = `تم تحديث المواقيت بنجاح لمدينة ${city}`;
+          highlightNextPrayer(new Date());
+          statusEl.textContent = `تم تحديث المواقيت بنجاح — ${arLabel}`;
           return;
         }
-        throw new Error('invalid payload');
-      } catch (err) {
+        throw new Error('invalid data');
+      } catch (e) {
         statusEl.textContent = 'تعذر جلب المواقيت حالياً؛ تحقق من الاتصال بالإنترنت ثم اضغط تحديث.';
       }
     }
 
     renderAdhkar();
-    fetchTimes();
+    renderSurahList();
+    loadPrayerTimes();
+    updateClock();
+    setInterval(updateClock, 1000);
   </script>
 </body>
 </html>
