@@ -19,18 +19,40 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
 
-      - name: Check project and build
+      - name: Prepare project files
         run: |
-          ls -la
           mkdir -p www
           cp index.html www/index.html
-          npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "My First App" "com.example.myfirstapp" --web-dir www
+          cat << 'PKG' > package.json
+          {
+            "name": "my-first-app",
+            "version": "1.0.0",
+            "private": true,
+            "dependencies": {
+              "@capacitor/core": "^6.0.0",
+              "@capacitor/cli": "^6.0.0",
+              "@capacitor/android": "^6.0.0"
+            }
+          }
+          PKG
+          cat << 'CFG' > capacitor.config.json
+          {
+            "appId": "com.example.myfirstapp",
+            "appName": "My First App",
+            "webDir": "www"
+          }
+          CFG
+
+      - name: Install and add Android
+        run: |
+          npm install --no-audit --no-fund
           npx cap add android
           npx cap sync android
+
+      - name: Build APK
+        run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
