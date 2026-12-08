@@ -27,7 +27,7 @@ jobs:
           cp index.html www/index.html
           cat << 'PKG' > package.json
           {
-            "name": "metro-drone-strike",
+            "name": "skypulse-weather",
             "version": "1.0.0",
             "private": true,
             "dependencies": {
@@ -43,7 +43,7 @@ jobs:
           npm install --no-audit --no-fund
           npx cap add android
           npx cap sync android
-          node -e 'const fs=require("fs");const p="android/app/src/main/AndroidManifest.xml";let s=fs.readFileSync(p,"utf8");if(/android:screenOrientation=/.test(s)){s=s.replace(/android:screenOrientation="[^"]+"/,"android:screenOrientation=\"sensorLandscape\"");}else{s=s.replace("<activity","<activity android:screenOrientation=\"sensorLandscape\"");}fs.writeFileSync(p,s);'
+          node -e 'const fs=require("fs");const p="android/app/src/main/AndroidManifest.xml";let s=fs.readFileSync(p,"utf8");if(!s.includes("ACCESS_FINE_LOCATION")){s=s.replace("<manifest ","<manifest ");s=s.replace("</manifest>","<uses-permission android:name=\"android.permission.ACCESS_COARSE_LOCATION\" />\n<uses-permission android:name=\"android.permission.ACCESS_FINE_LOCATION\" />\n</manifest>");}fs.writeFileSync(p,s);'
 
       - name: Build APK
         run: |
