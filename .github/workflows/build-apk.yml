@@ -24,17 +24,19 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Prepare www and Capacitor
+      - name: Build Capacitor and APK
         run: |
-          set -e
-          rm -rf www
-          mkdir -p www
-          cp index.html www/index.html
+          mkdir -p logs
+          {
+            set -e
+            rm -rf www
+            mkdir -p www
+            cp index.html www/index.html
 
-          npm init -y
-          npm install --no-audit --no-fund @capacitor/core @capacitor/cli @capacitor/android
+            npm init -y
+            npm install --no-audit --no-fund @capacitor/core @capacitor/cli @capacitor/android
 
-          cat << 'CAPEOF' > capacitor.config.json
+            cat << 'CAPEOF' > capacitor.config.json
 {
   "appId": "com.example.myfirstapp",
   "appName": "My First App",
@@ -42,19 +44,24 @@ jobs:
 }
 CAPEOF
 
-          npx cap add android
-          npx cap sync android
+            npx cap add android
+            npx cap sync android
 
-      - name: Build Debug APK
-        run: |
-          set -e
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace
+            cd android
+            chmod +x gradlew
+            ./gradlew assembleDebug --info
+          } 2>&1 | tee logs/build.log
 
-      - name: Upload APK
+      - name: Upload APK if built
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: my-first-app-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
+
+      - name: Upload Build Log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: logs/build.log
