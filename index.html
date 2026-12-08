@@ -198,9 +198,7 @@
       font-weight: 800;
       line-height: 1;
       direction: ltr;
-      background: linear-gradient(180deg, #ffffff 15%, #bae6fd 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: #ffffff;
     }
 
     .cond-label {
@@ -329,11 +327,11 @@
     <section class="glass">
       <div class="panel-strip">
         <span id="sky-board">لوحة السماء: نجوم وهدوء الليل</span>
-        <span id="period-board">الفترة: --</span>
+        <span id="period-board">الفترة: نهار</span>
       </div>
 
       <div class="header-top">
-        <h1 class="city-name" id="city-title">جاري تحديد الموقع...</h1>
+        <h1 class="city-name" id="city-title">عدن — اليمن</h1>
         <button class="gps-btn" onclick="locateMe()">تحديث GPS</button>
       </div>
 
@@ -351,7 +349,7 @@
           <div class="cond-label" id="cond-now">جاري جلب الطقس...</div>
           <div class="mood-pill" id="mood-pill">أجواء هادئة</div>
         </div>
-        <div id="scene-badge" style="font-size:2.6rem;">🌙</div>
+        <div id="scene-badge" style="font-size:2.6rem;">☀️</div>
       </div>
 
       <div class="metrics">
@@ -369,7 +367,7 @@
         </div>
       </div>
 
-      <div class="status-line" id="status-msg">يتم طلب إحداثيات GPS لتحديد مدينتك...</div>
+      <div class="status-line" id="status-msg">يتم تحديد موقعك عبر GPS...</div>
     </section>
 
     <section class="glass">
@@ -384,7 +382,7 @@
   </main>
 
   <script>
-    let fxMode = 'night'; // night | sun | clouds | rainy
+    let fxMode = 'night';
     let particles = [];
     let canvas, ctx;
 
@@ -408,25 +406,30 @@
     };
 
     function initFx() {
-      canvas = document.getElementById('fx-canvas');
-      ctx = canvas.getContext('2d');
-      resizeFx();
-      window.addEventListener('resize', resizeFx);
-      buildParticles();
-      renderFx();
+      try {
+        canvas = document.getElementById('fx-canvas');
+        ctx = canvas.getContext('2d');
+        resizeFx();
+        window.addEventListener('resize', resizeFx);
+        buildParticles();
+        renderFx();
+      } catch (_) {}
     }
 
     function resizeFx() {
+      if (!canvas) return;
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
     }
 
     function buildParticles() {
       particles = [];
+      const w = canvas ? canvas.width : 400;
+      const h = canvas ? canvas.height : 800;
       for (let i = 0; i < 115; i++) {
         particles.push({
-          x: Math.random() * canvas.width,
-          y: Math.random() * canvas.height,
+          x: Math.random() * w,
+          y: Math.random() * h,
           r: 1 + Math.random() * 2.4,
           vy: 0.6 + Math.random() * 1.4,
           vx: -0.4 + Math.random() * 0.8,
@@ -436,6 +439,7 @@
     }
 
     function drawClouds(count, alphaVal) {
+      if (!ctx || !canvas) return;
       ctx.fillStyle = `rgba(255, 255, 255, ${alphaVal})`;
       for (let i = 0; i < count; i++) {
         const p = particles[i];
@@ -451,40 +455,41 @@
     }
 
     function renderFx() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (ctx && canvas) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      if (fxMode === 'night') {
-        for (const p of particles) {
-          p.phase += 0.035;
-          const alpha = 0.3 + 0.7 * Math.abs(Math.sin(p.phase));
-          ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      } else if (fxMode === 'rainy') {
-        drawClouds(6, 0.22);
-        ctx.strokeStyle = 'rgba(224, 242, 254, 0.65)';
-        ctx.lineWidth = 1.5;
-        for (const p of particles) {
-          ctx.beginPath();
-          ctx.moveTo(p.x, p.y);
-          ctx.lineTo(p.x - 3, p.y + 14);
-          ctx.stroke();
-          p.y += 9;
-          p.x -= 1.6;
-          if (p.y > canvas.height) {
-            p.y = -16;
-            p.x = Math.random() * canvas.width;
+        if (fxMode === 'night') {
+          for (const p of particles) {
+            p.phase += 0.035;
+            const alpha = 0.3 + 0.7 * Math.abs(Math.sin(p.phase));
+            ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
           }
-          if (p.x < 0) p.x = canvas.width;
+        } else if (fxMode === 'rainy') {
+          drawClouds(6, 0.22);
+          ctx.strokeStyle = 'rgba(224, 242, 254, 0.65)';
+          ctx.lineWidth = 1.5;
+          for (const p of particles) {
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p.x - 3, p.y + 14);
+            ctx.stroke();
+            p.y += 9;
+            p.x -= 1.6;
+            if (p.y > canvas.height) {
+              p.y = -16;
+              p.x = Math.random() * canvas.width;
+            }
+            if (p.x < 0) p.x = canvas.width;
+          }
+        } else if (fxMode === 'clouds') {
+          drawClouds(9, 0.26);
+        } else {
+          drawClouds(4, 0.14);
         }
-      } else if (fxMode === 'clouds') {
-        drawClouds(9, 0.26);
-      } else {
-        drawClouds(4, 0.14);
       }
-
       requestAnimationFrame(renderFx);
     }
 
@@ -554,19 +559,30 @@
 
     function updateClockAndDates() {
       const now = new Date();
-      document.getElementById('clock').textContent = now.toLocaleTimeString('en-US', {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: true
-      });
+      try {
+        document.getElementById('clock').textContent = now.toLocaleTimeString('en-US', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: true
+        });
+      } catch (_) {
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+        document.getElementById('clock').textContent = `${hh}:${mm}:${ss}`;
+      }
 
-      document.getElementById('greg-date').textContent = now.toLocaleDateString('ar-EG', {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric'
-      });
+      try {
+        document.getElementById('greg-date').textContent = now.toLocaleDateString('ar-EG', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        });
+      } catch (_) {
+        document.getElementById('greg-date').textContent = now.toISOString().slice(0, 10);
+      }
 
       try {
         document.getElementById('hijri-date').textContent = new Intl.DateTimeFormat('ar-SA-u-ca-islamic', {
@@ -575,7 +591,7 @@
           year: 'numeric'
         }).format(now) + ' هـ';
       } catch (_) {
-        document.getElementById('hijri-date').textContent = '';
+        document.getElementById('hijri-date').textContent = 'التقويم الهجري';
       }
     }
 
@@ -640,26 +656,6 @@
           const dayObj = new Date(dDates[i] + 'T12:00:00');
           const dayName = i === 0 ? 'اليوم' : dayObj.toLocaleDateString('ar-EG', { weekday: 'long' });
           const [dDesc, dIcon] = weatherText[dCodes[i]] || ['—', '🌡️'];
-          dailyBox.innerHTML += `
-            <div class="day-row">
-              <strong>${dayName}</strong>
-              <span>${dIcon} ${dDesc}</span>
-              <span style="direction:ltr; font-weight:800;">${Math.round(dMax[i])}° / ${Math.round(dMin[i])}°</span>
-            </div>
-          `;
-        }
-
-        document.getElementById('status-msg').textContent = 'تم التحديث تلقائياً حسب موقعك الحالي.';
-      } catch (err) {
-        document.getElementById('status-msg').textContent = 'تعذر جلب بيانات الطقس؛ تحقق من الاتصال بالإنترنت ثم أعد المحاولة.';
-      }
-    }
-
-
-
-
-cd ~/my-first-app
-
 cat << 'EOF' > index.html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -861,9 +857,7 @@ cat << 'EOF' > index.html
       font-weight: 800;
       line-height: 1;
       direction: ltr;
-      background: linear-gradient(180deg, #ffffff 15%, #bae6fd 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: #ffffff;
     }
 
     .cond-label {
@@ -992,11 +986,11 @@ cat << 'EOF' > index.html
     <section class="glass">
       <div class="panel-strip">
         <span id="sky-board">لوحة السماء: نجوم وهدوء الليل</span>
-        <span id="period-board">الفترة: --</span>
+        <span id="period-board">الفترة: نهار</span>
       </div>
 
       <div class="header-top">
-        <h1 class="city-name" id="city-title">جاري تحديد الموقع...</h1>
+        <h1 class="city-name" id="city-title">عدن — اليمن</h1>
         <button class="gps-btn" onclick="locateMe()">تحديث GPS</button>
       </div>
 
@@ -1014,7 +1008,7 @@ cat << 'EOF' > index.html
           <div class="cond-label" id="cond-now">جاري جلب الطقس...</div>
           <div class="mood-pill" id="mood-pill">أجواء هادئة</div>
         </div>
-        <div id="scene-badge" style="font-size:2.6rem;">🌙</div>
+        <div id="scene-badge" style="font-size:2.6rem;">☀️</div>
       </div>
 
       <div class="metrics">
@@ -1032,7 +1026,7 @@ cat << 'EOF' > index.html
         </div>
       </div>
 
-      <div class="status-line" id="status-msg">يتم طلب إحداثيات GPS لتحديد مدينتك...</div>
+      <div class="status-line" id="status-msg">يتم تحديد موقعك عبر GPS...</div>
     </section>
 
     <section class="glass">
@@ -1047,7 +1041,7 @@ cat << 'EOF' > index.html
   </main>
 
   <script>
-    let fxMode = 'night'; // night | sun | clouds | rainy
+    let fxMode = 'night';
     let particles = [];
     let canvas, ctx;
 
@@ -1071,25 +1065,30 @@ cat << 'EOF' > index.html
     };
 
     function initFx() {
-      canvas = document.getElementById('fx-canvas');
-      ctx = canvas.getContext('2d');
-      resizeFx();
-      window.addEventListener('resize', resizeFx);
-      buildParticles();
-      renderFx();
+      try {
+        canvas = document.getElementById('fx-canvas');
+        ctx = canvas.getContext('2d');
+        resizeFx();
+        window.addEventListener('resize', resizeFx);
+        buildParticles();
+        renderFx();
+      } catch (_) {}
     }
 
     function resizeFx() {
+      if (!canvas) return;
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
     }
 
     function buildParticles() {
       particles = [];
+      const w = canvas ? canvas.width : 400;
+      const h = canvas ? canvas.height : 800;
       for (let i = 0; i < 115; i++) {
         particles.push({
-          x: Math.random() * canvas.width,
-          y: Math.random() * canvas.height,
+          x: Math.random() * w,
+          y: Math.random() * h,
           r: 1 + Math.random() * 2.4,
           vy: 0.6 + Math.random() * 1.4,
           vx: -0.4 + Math.random() * 0.8,
@@ -1099,6 +1098,7 @@ cat << 'EOF' > index.html
     }
 
     function drawClouds(count, alphaVal) {
+      if (!ctx || !canvas) return;
       ctx.fillStyle = `rgba(255, 255, 255, ${alphaVal})`;
       for (let i = 0; i < count; i++) {
         const p = particles[i];
@@ -1114,40 +1114,41 @@ cat << 'EOF' > index.html
     }
 
     function renderFx() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (ctx && canvas) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      if (fxMode === 'night') {
-        for (const p of particles) {
-          p.phase += 0.035;
-          const alpha = 0.3 + 0.7 * Math.abs(Math.sin(p.phase));
-          ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      } else if (fxMode === 'rainy') {
-        drawClouds(6, 0.22);
-        ctx.strokeStyle = 'rgba(224, 242, 254, 0.65)';
-        ctx.lineWidth = 1.5;
-        for (const p of particles) {
-          ctx.beginPath();
-          ctx.moveTo(p.x, p.y);
-          ctx.lineTo(p.x - 3, p.y + 14);
-          ctx.stroke();
-          p.y += 9;
-          p.x -= 1.6;
-          if (p.y > canvas.height) {
-            p.y = -16;
-            p.x = Math.random() * canvas.width;
+        if (fxMode === 'night') {
+          for (const p of particles) {
+            p.phase += 0.035;
+            const alpha = 0.3 + 0.7 * Math.abs(Math.sin(p.phase));
+            ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
           }
-          if (p.x < 0) p.x = canvas.width;
+        } else if (fxMode === 'rainy') {
+          drawClouds(6, 0.22);
+          ctx.strokeStyle = 'rgba(224, 242, 254, 0.65)';
+          ctx.lineWidth = 1.5;
+          for (const p of particles) {
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p.x - 3, p.y + 14);
+            ctx.stroke();
+            p.y += 9;
+            p.x -= 1.6;
+            if (p.y > canvas.height) {
+              p.y = -16;
+              p.x = Math.random() * canvas.width;
+            }
+            if (p.x < 0) p.x = canvas.width;
+          }
+        } else if (fxMode === 'clouds') {
+          drawClouds(9, 0.26);
+        } else {
+          drawClouds(4, 0.14);
         }
-      } else if (fxMode === 'clouds') {
-        drawClouds(9, 0.26);
-      } else {
-        drawClouds(4, 0.14);
       }
-
       requestAnimationFrame(renderFx);
     }
 
@@ -1217,19 +1218,30 @@ cat << 'EOF' > index.html
 
     function updateClockAndDates() {
       const now = new Date();
-      document.getElementById('clock').textContent = now.toLocaleTimeString('en-US', {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: true
-      });
+      try {
+        document.getElementById('clock').textContent = now.toLocaleTimeString('en-US', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: true
+        });
+      } catch (_) {
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+        document.getElementById('clock').textContent = `${hh}:${mm}:${ss}`;
+      }
 
-      document.getElementById('greg-date').textContent = now.toLocaleDateString('ar-EG', {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric'
-      });
+      try {
+        document.getElementById('greg-date').textContent = now.toLocaleDateString('ar-EG', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        });
+      } catch (_) {
+        document.getElementById('greg-date').textContent = now.toISOString().slice(0, 10);
+      }
 
       try {
         document.getElementById('hijri-date').textContent = new Intl.DateTimeFormat('ar-SA-u-ca-islamic', {
@@ -1238,7 +1250,7 @@ cat << 'EOF' > index.html
           year: 'numeric'
         }).format(now) + ' هـ';
       } catch (_) {
-        document.getElementById('hijri-date').textContent = '';
+        document.getElementById('hijri-date').textContent = 'التقويم الهجري';
       }
     }
 
@@ -1320,7 +1332,19 @@ cat << 'EOF' > index.html
 
     function locateMe() {
       document.getElementById('status-msg').textContent = 'جاري تحديد موقعك عبر GPS...';
+      let settled = false;
+      const fallbackTimer = setTimeout(() => {
+        if (!settled) {
+          settled = true;
+          document.getElementById('city-title').textContent = 'عدن — اليمن';
+          document.getElementById('status-msg').textContent = 'تم عرض طقس المدينة الافتراضية؛ اضغط تحديث GPS لإعادة المحاولة.';
+          loadWeather(12.78, 45.04);
+        }
+      }, 4500);
+
       if (!navigator.geolocation) {
+        clearTimeout(fallbackTimer);
+        settled = true;
         document.getElementById('city-title').textContent = 'عدن — اليمن';
         loadWeather(12.78, 45.04);
         return;
@@ -1328,16 +1352,22 @@ cat << 'EOF' > index.html
 
       navigator.geolocation.getCurrentPosition(
         (pos) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(fallbackTimer);
           const { latitude, longitude } = pos.coords;
           reverseCityName(latitude, longitude);
           loadWeather(latitude, longitude);
         },
         () => {
-          document.getElementById('status-msg').textContent = 'تعذر قراءة GPS؛ تم عرض طقس افتراضي حتى تفعيل الموقع.';
+          if (settled) return;
+          settled = true;
+          clearTimeout(fallbackTimer);
           document.getElementById('city-title').textContent = 'عدن — اليمن';
+          document.getElementById('status-msg').textContent = 'تم عرض طقس المدينة الافتراضية؛ تأكد من تفعيل الموقع في الجوال.';
           loadWeather(12.78, 45.04);
         },
-        { enableHighAccuracy: true, timeout: 10000 }
+        { enableHighAccuracy: false, timeout: 4000, maximumAge: 60000 }
       );
     }
 
