@@ -27,7 +27,7 @@ jobs:
           cp index.html www/index.html
           cat << 'PKG' > package.json
           {
-            "name": "my-first-app",
+            "name": "fpv-city-drone",
             "version": "1.0.0",
             "private": true,
             "dependencies": {
@@ -37,19 +37,20 @@ jobs:
             }
           }
           PKG
-          cat << 'CFG' > capacitor.config.json
-          {
-            "appId": "com.skyfalcon.dronestrike",
-            "appName": "SkyFalcon3D",
-            "webDir": "www"
-          }
-          CFG
 
       - name: Install and add Android
         run: |
           npm install --no-audit --no-fund
           npx cap add android
           npx cap sync android
+          python3 -c '
+from pathlib import Path
+p = Path("android/app/src/main/AndroidManifest.xml")
+txt = p.read_text(encoding="utf-8")
+if "android:screenOrientation" not in txt:
+    txt = txt.replace("<activity", "<activity android:screenOrientation=\"landscape\"", 1)
+    p.write_text(txt, encoding="utf-8")
+'
 
       - name: Build APK
         run: |
