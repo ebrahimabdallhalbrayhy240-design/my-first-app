@@ -39,8 +39,8 @@ jobs:
           PKG
           cat << 'CFG' > capacitor.config.json
           {
-            "appId": "com.example.myfirstapp",
-            "appName": "مواقيت الصلاة",
+            "appId": "com.skyfalcon.dronestrike",
+            "appName": "SkyFalcon3D",
             "webDir": "www"
           }
           CFG
