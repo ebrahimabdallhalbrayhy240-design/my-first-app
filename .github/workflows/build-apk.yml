@@ -40,7 +40,7 @@ jobs:
           cat << 'CFG' > capacitor.config.json
           {
             "appId": "com.example.myfirstapp",
-            "appName": "My First App",
+            "appName": "Sakina",
             "webDir": "www"
           }
           CFG
