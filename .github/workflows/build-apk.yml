@@ -21,20 +21,24 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Capacitor and build APK
+      - name: Setup Capacitor
         run: |
           mkdir -p www
           cp index.html www/index.html
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install --no-audit --no-fund @capacitor/core @capacitor/cli @capacitor/android
           echo '{"appId":"com.example.myfirstapp","appName":"My First App","webDir":"www"}' > capacitor.config.json
           npx cap add android
           npx cap sync android
+
+      - name: Build Debug APK
+        run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
 
       - uses: actions/upload-artifact@v4
+        if: success()
         with:
           name: app-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
