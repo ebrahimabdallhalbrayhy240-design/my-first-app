@@ -43,17 +43,7 @@ jobs:
           npm install --no-audit --no-fund
           npx cap add android
           npx cap sync android
-          python3 -c '
-from pathlib import Path
-p = Path("android/app/src/main/AndroidManifest.xml")
-txt = p.read_text(encoding="utf-8")
-if "android:screenOrientation" not in txt:
-    txt = txt.replace("<activity", "<activity android:screenOrientation=\"sensorLandscape\"", 1)
-else:
-    import re
-    txt = re.sub(r"android:screenOrientation=\"[^\"]+\"", "android:screenOrientation=\"sensorLandscape\"", txt, count=1)
-p.write_text(txt, encoding="utf-8")
-'
+          node -e 'const fs=require("fs");const p="android/app/src/main/AndroidManifest.xml";let s=fs.readFileSync(p,"utf8");if(/android:screenOrientation=/.test(s)){s=s.replace(/android:screenOrientation="[^"]+"/,"android:screenOrientation=\"sensorLandscape\"");}else{s=s.replace("<activity","<activity android:screenOrientation=\"sensorLandscape\"");}fs.writeFileSync(p,s);'
 
       - name: Build APK
         run: |
