@@ -56,17 +56,33 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
+          APP_NAME_TRIM=$(echo "${APP_NAME}" | xargs)
+          RAW_ID=$(echo "${APP_ID}" | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9._')
+          if echo "$RAW_ID" | grep -Eq '^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$'; then
+            FINAL_ID="$RAW_ID"
+          else
+            FINAL_ID="com.skyfalcon.mynotes"
+          fi
+
+          cat << CAP > capacitor.config.json
+          {
+            "appId": "${FINAL_ID}",
+            "appName": "${APP_NAME_TRIM}",
+            "webDir": "www"
+          }
+          CAP
+
           npm install --no-audit --no-fund
           npx cap add android
           npx cap sync android
-          node - << 'NODE'
+
+          APP_NAME="$APP_NAME_TRIM" APP_ID="$FINAL_ID" node - << 'NODE'
           const fs = require("fs");
           const path = require("path");
           const zlib = require("zlib");
 
           const appName = (process.env.APP_NAME || "مفكرتي").trim();
-          const rawId = (process.env.APP_ID || "com.skyfalcon.mynotes").trim().toLowerCase().replace(/[^a-z0-9._]/g, "");
-          const appId = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(rawId) ? rawId : "com.skyfalcon.mynotes";
+          const appId = (process.env.APP_ID || "com.skyfalcon.mynotes").trim();
 
           const strPath = "android/app/src/main/res/values/strings.xml";
           if (fs.existsSync(strPath)) {
@@ -130,6 +146,32 @@ jobs:
               bg = outLines.join("\n");
             }
             fs.writeFileSync(buildGradlePath, bg);
+          }
+
+          const javaBase = "android/app/src/main/java";
+          function findMainActivity(dir) {
+            for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+              const full = path.join(dir, entry.name);
+              if (entry.isDirectory()) {
+                const found = findMainActivity(full);
+                if (found) return found;
+              } else if (entry.name === "MainActivity.java" || entry.name === "MainActivity.kt") {
+                return full;
+              }
+            }
+            return null;
+          }
+          const mainActPath = fs.existsSync(javaBase) ? findMainActivity(javaBase) : null;
+          if (mainActPath) {
+            let actCode = fs.readFileSync(mainActPath, "utf8");
+            actCode = actCode.replace(/^package\s+[^\s;]+;?/m, "package " + appId + ";");
+            const targetDir = path.join(javaBase, ...appId.split("."));
+            fs.mkdirSync(targetDir, { recursive: true });
+            const newActPath = path.join(targetDir, path.basename(mainActPath));
+            fs.writeFileSync(newActPath, actCode);
+            if (path.resolve(newActPath) !== path.resolve(mainActPath)) {
+              fs.unlinkSync(mainActPath);
+            }
           }
 
           const W = 192, H = 192;
