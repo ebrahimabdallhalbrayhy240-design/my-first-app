@@ -82,8 +82,34 @@ jobs:
                 "    }"
               ].join("\n");
               bg = bg.replace(/buildTypes\s*\{/, signingBlock + "\n\n    buildTypes {");
-              bg = bg.replace(/(debug\s*\{[\s\S]*?)(\n\s*\})/, "$1\n            signingConfig signingConfigs.release$2");
-              bg = bg.replace(/(release\s*\{[\s\S]*?)(\n\s*\})/, "$1\n            signingConfig signingConfigs.release$2");
+
+              const lines = bg.split("\n");
+              let inBuildTypes = false;
+              let braceDepth = 0;
+              const outLines = [];
+              for (const line of lines) {
+                if (!inBuildTypes && /^\s*buildTypes\s*\{/.test(line)) {
+                  inBuildTypes = true;
+                  braceDepth = 1;
+                  outLines.push(line);
+                  continue;
+                }
+                if (inBuildTypes) {
+                  outLines.push(line);
+                  if (/^\s*(debug|release)\s*\{/.test(line) && braceDepth === 1) {
+                    outLines.push("            signingConfig signingConfigs.release");
+                  }
+                  const opens = (line.match(/\{/g) || []).length;
+                  const closes = (line.match(/\}/g) || []).length;
+                  braceDepth += opens - closes;
+                  if (braceDepth <= 0) {
+                    inBuildTypes = false;
+                  }
+                } else {
+                  outLines.push(line);
+                }
+              }
+              bg = outLines.join("\n");
             }
             fs.writeFileSync(buildGradlePath, bg);
           }
