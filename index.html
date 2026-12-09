@@ -63,7 +63,7 @@
     .stat-val { font-size: 1.2rem; font-weight: 800; color: #38bdf8; }
     .stat-lbl { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
 
-    .section-title { font-size: 1.08rem; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .section-title { font-size: 1.08rem; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     input, select, textarea {
       background: rgba(8, 22, 38, 0.8);
@@ -118,6 +118,18 @@
     .inc { color: #34d399; font-weight: 700; }
     .exp { color: #f87171; font-weight: 700; }
 
+    .prayer-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .prayer-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+    }
+    .prayer-time { color: var(--gold); font-weight: 800; direction: ltr; }
+
     textarea {
       width: 100%;
       min-height: 130px;
@@ -142,6 +154,18 @@
       line-height: 1.55;
       font-size: 0.9rem;
     }
+    .alert-banner {
+      display: none;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #ecfdf5;
+      border-radius: 14px;
+      padding: 12px 14px;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .alert-banner.show { display: flex; }
 
     .tab-panel { display: none; }
     .tab-panel.active { display: flex; flex-direction: column; gap: 14px; }
@@ -158,8 +182,8 @@
       border-radius: 18px;
       padding: 6px;
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 4px;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 3px;
       z-index: 50;
     }
     .nav-btn {
@@ -167,8 +191,8 @@
       color: var(--muted);
       border: none;
       border-radius: 13px;
-      padding: 8px 4px;
-      font-size: 0.78rem;
+      padding: 8px 2px;
+      font-size: 0.72rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -177,10 +201,18 @@
 </head>
 <body>
   <div class="container">
+    <div class="alert-banner" id="liveAlertBanner">
+      <span id="liveAlertText">تنبيه</span>
+      <button class="pill-btn" onclick="dismissBanner()">إغلاق</button>
+    </div>
+
     <div class="card">
       <div class="top-bar">
         <div class="brand">نبض اليوم</div>
-        <button class="pill-btn" onclick="showMorningTip()">إشراقة الصباح</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="pill-btn" onclick="requestNotifPermission()">تفعيل الإشعارات</button>
+          <button class="pill-btn" onclick="showMorningTip()">إشراقة الصباح</button>
+        </div>
       </div>
       <div class="clock-box">
         <div class="clock" id="clock">--:--:--</div>
@@ -231,21 +263,53 @@
       </div>
     </div>
 
+    <div class="tab-panel" id="panel-reminders">
+      <div class="card">
+        <div class="section-title">تنبيهات الرياضة والإشعارات</div>
+        <div class="row">
+          <select id="remType">
+            <option value="رياضة">رياضة</option>
+            <option value="تنبيه">تنبيه عام</option>
+            <option value="صحة">شرب ماء / صحة</option>
+          </select>
+          <input type="time" id="remTime" value="17:00" />
+          <input type="text" id="remTitle" class="flex-1" placeholder="مثال: وقت المشي أو التمرين..." />
+          <button class="btn btn-green" onclick="addReminder()">حفظ التنبيه</button>
+        </div>
+        <div id="remindersList"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>أوقات الصلاة اليومية</span>
+          <button class="pill-btn" onclick="togglePrayerAlerts()" id="prayerAlertBtn">تنبيه الصلاة: مفعّل</button>
+        </div>
+        <div class="prayer-grid" id="prayerTimesGrid"></div>
+      </div>
+    </div>
+
     <div class="tab-panel" id="panel-finance">
       <div class="card">
-        <div class="section-title">سجل المصروفات والدخل</div>
+        <div class="section-title">
+          <span>تنظيم الدخل، الخارج، والنفقات</span>
+          <div style="display:flex;gap:6px;">
+            <button class="pill-btn" onclick="setFinFilter('all')">الكل</button>
+            <button class="pill-btn" onclick="setFinFilter('income')">الدخل</button>
+            <button class="pill-btn" onclick="setFinFilter('expense')">الخارج / النفقات</button>
+          </div>
+        </div>
         <div class="row">
-          <input type="text" id="finDesc" class="flex-1" placeholder="البيان (مثال: فطور، راتب...)" />
+          <input type="text" id="finDesc" class="flex-1" placeholder="البيان (مثال: راتب، مأكل، مواصلات...)" />
           <input type="number" id="finAmount" style="width:110px;" placeholder="المبلغ" min="0" step="any" />
           <select id="finType">
-            <option value="expense">مصروف</option>
+            <option value="expense">خارج / نفقة</option>
             <option value="income">دخل</option>
           </select>
           <button class="btn" onclick="addFinance()">تسجيل</button>
         </div>
         <div class="stats" style="margin-bottom:12px;">
           <div class="stat"><div class="stat-val inc" id="totalInc">0</div><div class="stat-lbl">إجمالي الدخل</div></div>
-          <div class="stat"><div class="stat-val exp" id="totalExp">0</div><div class="stat-lbl">إجمالي المصروف</div></div>
+          <div class="stat"><div class="stat-val exp" id="totalExp">0</div><div class="stat-lbl">الخارج والنفقات</div></div>
           <div class="stat"><div class="stat-val" id="totalBal">0</div><div class="stat-lbl">الرصيد الصافي</div></div>
         </div>
         <div style="overflow-x:auto;">
@@ -284,7 +348,7 @@
         <div class="section-title">التقويم الهجري والميلادي</div>
         <div class="info-box" id="hijriCardDetail"></div>
         <div class="info-box">
-          <strong>أيام الأسبوع والمواسم:</strong> يُنصح بمراجعة مهامك اليومية صباحاً وتحديث سجل المصروفات أولاً بأول للحفاظ على وضوح خطتك.
+          <strong>أيام الأسبوع والمواسم:</strong> يُنصح بمراجعة مهامك اليومية صباحاً وتحديث سجل الدخل والنفقات أولاً بأول للحفاظ على وضوح خطتك.
         </div>
       </div>
     </div>
@@ -310,6 +374,7 @@
 
   <nav class="bottom-nav">
     <button class="nav-btn active" onclick="switchTab('tasks', this)">المهام</button>
+    <button class="nav-btn" onclick="switchTab('reminders', this)">التنبيهات</button>
     <button class="nav-btn" onclick="switchTab('finance', this)">المالية</button>
     <button class="nav-btn" onclick="switchTab('notes', this)">المفكرة</button>
     <button class="nav-btn" onclick="switchTab('hijri', this)">الهجري</button>
@@ -323,20 +388,33 @@
         { id: 1, time: "08:00", title: "مراجعة جدول اليوم وأولويات العمل", done: false },
         { id: 2, time: "10:00", title: "تنظيم المصروفات اليومية", done: false }
       ],
+      reminders: [
+        { id: 1, type: "رياضة", time: "17:00", title: "وقت الرياضة والحركة اليومية", active: true }
+      ],
+      prayerAlerts: true,
+      finFilter: "all",
       water: 0,
       waterGoal: 8,
       finance: [],
       notes: [],
       news: [
-        { id: 1, text: "مرحباً بك في تحديث تطبيق «نبض اليوم» المنظم مع المفكرة والجدول والتقويم الهجري." }
+        { id: 1, text: "مرحباً بك في تحديث تطبيق «نبض اليوم» مع تنبيهات الرياضة وأوقات الصلاة وتنظيم الدخل والنفقات." }
       ],
       factIdx: 0
     };
 
+    const prayers = [
+      { name: "الفجر", time: "05:05" },
+      { name: "الظهر", time: "12:00" },
+      { name: "العصر", time: "15:15" },
+      { name: "المغرب", time: "17:35" },
+      { name: "العشاء", time: "18:55" }
+    ];
+
     const facts = [
       "شرب الماء بانتظام يساعد على تحسين التركيز الذهني وتنظيم حرارة الجسم ودعم الدورة الدموية.",
       "تقسيم المهام الكبيرة إلى خطوات صغيرة محددة بوقت يزيد احتمالية إنجازها دون تأجيل.",
-      "تسجيل المصروفات اليومية فور حدوثها يمنحك رؤية أوضح للادخار وتجنب الهدر المالي."
+      "تسجيل الدخل والنفقات اليومية فور حدوثها يمنحك رؤية أوضح للادخار وتجنب الهدر المالي."
     ];
 
     const tips = [
@@ -346,6 +424,7 @@
     ];
 
     let state = loadState();
+    let firedMinuteKey = "";
 
     function loadState() {
       try {
@@ -371,7 +450,56 @@
 
     function showMorningTip() {
       const tip = tips[Math.floor(Math.random() * tips.length)];
-      alert("إشراقة الصباح:\n" + tip);
+      triggerAlert("إشراقة الصباح", tip);
+    }
+
+    function requestNotifPermission() {
+      if (!("Notification" in window)) {
+        triggerAlert("التنبيهات", "تم تفعيل التنبيهات داخل التطبيق.");
+        return;
+      }
+      Notification.requestPermission().then(perm => {
+        if (perm === "granted") {
+          triggerAlert("الإشعارات مفعّلة", "سيصلك إشعار عند حلول وقت الرياضة أو التنبيهات المجدولة.");
+        } else {
+          triggerAlert("تنبيه داخل التطبيق", "يمكنك استخدام التنبيهات المرئية داخل التطبيق في أي وقت.");
+        }
+      });
+    }
+
+    function triggerAlert(title, body) {
+      const banner = document.getElementById("liveAlertBanner");
+      document.getElementById("liveAlertText").innerHTML = `<strong>${escapeHtml(title)}:</strong> ${escapeHtml(body)}`;
+      banner.classList.add("show");
+      if ("Notification" in window && Notification.permission === "granted") {
+        try { new Notification(title, { body }); } catch {}
+      }
+    }
+
+    function dismissBanner() {
+      document.getElementById("liveAlertBanner").classList.remove("show");
+    }
+
+    function checkScheduledAlerts(now) {
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      const curHM = `${hh}:${mm}`;
+      const key = `${now.toDateString()}_${curHM}`;
+      if (key === firedMinuteKey) return;
+      firedMinuteKey = key;
+
+      for (const r of state.reminders) {
+        if (r.active && r.time === curHM) {
+          triggerAlert(`تنبيه (${r.type})`, r.title);
+        }
+      }
+      if (state.prayerAlerts) {
+        for (const p of prayers) {
+          if (p.time === curHM) {
+            triggerAlert("أوقات الصلاة", `حان الآن موعد صلاة ${p.name}`);
+          }
+        }
+      }
     }
 
     function updateClock() {
@@ -391,6 +519,8 @@
       document.getElementById("hijriDate").textContent = hStr;
       document.getElementById("hijriCardDetail").innerHTML =
         `<strong>التاريخ الهجري:</strong> ${hStr}<br><strong>التاريخ الميلادي:</strong> ${gStr}`;
+
+      checkScheduledAlerts(now);
     }
 
     function addTask() {
@@ -414,6 +544,33 @@
       saveState();
     }
 
+    function addReminder() {
+      const type = document.getElementById("remType").value;
+      const time = document.getElementById("remTime").value;
+      const titleInp = document.getElementById("remTitle");
+      const title = titleInp.value.trim() || `تنبيه ${type}`;
+      if (!time) return;
+      state.reminders.unshift({ id: Date.now(), type, time, title, active: true });
+      titleInp.value = "";
+      saveState();
+    }
+
+    function toggleReminder(id) {
+      const r = state.reminders.find(x => x.id === id);
+      if (r) r.active = !r.active;
+      saveState();
+    }
+
+    function deleteReminder(id) {
+      state.reminders = state.reminders.filter(x => x.id !== id);
+      saveState();
+    }
+
+    function togglePrayerAlerts() {
+      state.prayerAlerts = !state.prayerAlerts;
+      saveState();
+    }
+
     function changeWater(delta) {
       state.water = Math.max(0, Math.min(20, state.water + delta));
       saveState();
@@ -421,6 +578,11 @@
 
     function resetWater() {
       state.water = 0;
+      saveState();
+    }
+
+    function setFinFilter(f) {
+      state.finFilter = f;
       saveState();
     }
 
@@ -484,7 +646,7 @@
     }
 
     function escapeHtml(s) {
-      return s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     }
 
     function renderAll() {
@@ -508,6 +670,28 @@
         `).join("")
         : `<div class="info-box">لا توجد مهام مضافة اليوم بعد.</div>`;
 
+      document.getElementById("remindersList").innerHTML = state.reminders.length
+        ? state.reminders.map(r => `
+          <div class="list-item">
+            <div class="task-left">
+              <input type="checkbox" ${r.active ? "checked" : ""} onchange="toggleReminder(${r.id})" />
+              <span style="color:#facc15;font-weight:700;min-width:46px;">${escapeHtml(r.time)}</span>
+              <span class="pill-btn" style="padding:3px 8px;font-size:0.75rem;">${escapeHtml(r.type)}</span>
+              <span class="${r.active ? "" : "done-text"}">${escapeHtml(r.title)}</span>
+            </div>
+            <button class="btn-del" onclick="deleteReminder(${r.id})">حذف</button>
+          </div>
+        `).join("")
+        : `<div class="info-box">لا توجد تنبيهات مجدولة بعد.</div>`;
+
+      document.getElementById("prayerAlertBtn").textContent = state.prayerAlerts ? "تنبيه الصلاة: مفعّل" : "تنبيه الصلاة: متوقف";
+      document.getElementById("prayerTimesGrid").innerHTML = prayers.map(p => `
+        <div class="prayer-item">
+          <span>${escapeHtml(p.name)}</span>
+          <span class="prayer-time">${escapeHtml(p.time)}</span>
+        </div>
+      `).join("");
+
       document.getElementById("statWater").textContent = `${state.water}/${state.waterGoal}`;
       document.getElementById("waterStatus").textContent = `${state.water} من ${state.waterGoal} أكواب`;
       const wPct = Math.min(100, Math.round((state.water / state.waterGoal) * 100));
@@ -524,17 +708,21 @@
       document.getElementById("totalBal").textContent = net.toLocaleString();
       document.getElementById("statNet").textContent = net.toLocaleString();
 
-      document.getElementById("finTableBody").innerHTML = state.finance.length
-        ? state.finance.map(item => `
+      const filteredFin = state.finFilter === "all"
+        ? state.finance
+        : state.finance.filter(x => x.type === state.finFilter);
+
+      document.getElementById("finTableBody").innerHTML = filteredFin.length
+        ? filteredFin.map(item => `
           <tr>
             <td>${escapeHtml(item.desc)}</td>
-            <td class="${item.type === "income" ? "inc" : "exp"}">${item.type === "income" ? "دخل" : "مصروف"}</td>
+            <td class="${item.type === "income" ? "inc" : "exp"}">${item.type === "income" ? "دخل" : "خارج / نفقة"}</td>
             <td>${item.amount.toLocaleString()}</td>
             <td>${escapeHtml(item.time)}</td>
             <td><button class="btn-del" onclick="deleteFinance(${item.id})">حذف</button></td>
           </tr>
         `).join("")
-        : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">لا توجد عمليات مسجلة بعد.</td></tr>`;
+        : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">لا توجد عمليات مطابقة للعرض.</td></tr>`;
 
       document.getElementById("notesList").innerHTML = state.notes.length
         ? state.notes.map(n => `
