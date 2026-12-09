@@ -5,6 +5,15 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      app_name:
+        description: 'اسم التطبيق على الهاتف'
+        required: false
+        default: 'مفكرتي'
+      app_id:
+        description: 'معرف الحزمة الفريد (مثال: com.skyfalcon.mynotes)'
+        required: false
+        default: 'com.skyfalcon.mynotes'
 
 jobs:
   build:
@@ -27,7 +36,7 @@ jobs:
           cp index.html www/index.html
           cat << 'PKG' > package.json
           {
-            "name": "daily-pulse",
+            "name": "app-builder",
             "version": "1.0.0",
             "private": true,
             "dependencies": {
@@ -38,8 +47,10 @@ jobs:
           }
           PKG
 
-      - name: Install, add Android, apply icon, name, version, and signing
+      - name: Install, add Android, apply icon, name, packageId, version, and signing
         env:
+          APP_NAME: ${{ github.event.inputs.app_name || 'مفكرتي' }}
+          APP_ID: ${{ github.event.inputs.app_id || 'com.skyfalcon.mynotes' }}
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
@@ -53,16 +64,23 @@ jobs:
           const path = require("path");
           const zlib = require("zlib");
 
+          const appName = (process.env.APP_NAME || "مفكرتي").trim();
+          const rawId = (process.env.APP_ID || "com.skyfalcon.mynotes").trim().toLowerCase().replace(/[^a-z0-9._]/g, "");
+          const appId = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(rawId) ? rawId : "com.skyfalcon.mynotes";
+
           const strPath = "android/app/src/main/res/values/strings.xml";
           if (fs.existsSync(strPath)) {
             let st = fs.readFileSync(strPath, "utf8");
-            st = st.replace(/(<string name="app_name">)[^<]*(<\/string>)/g, "$1نبض اليوم$2");
+            st = st.replace(/(<string name="app_name">)[^<]*(<\/string>)/g, "$1" + appName + "$2");
             fs.writeFileSync(strPath, st);
           }
 
           const buildGradlePath = "android/app/build.gradle";
           if (fs.existsSync(buildGradlePath)) {
             let bg = fs.readFileSync(buildGradlePath, "utf8");
+            bg = bg.replace(/namespace\s+"[^"]+"/, 'namespace "' + appId + '"');
+            bg = bg.replace(/applicationId\s+"[^"]+"/, 'applicationId "' + appId + '"');
+
             const runNum = Number(process.env.GITHUB_RUN_NUMBER || 1);
             const vCode = 100 + runNum;
             const vName = "1.0." + runNum;
