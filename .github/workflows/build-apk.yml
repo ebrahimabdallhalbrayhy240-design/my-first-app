@@ -38,12 +38,103 @@ jobs:
           }
           PKG
 
-      - name: Install, add Android, and apply real PNG icon & name
+      - name: Install, add Android, apply icon, name, version, and signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           npm install --no-audit --no-fund
           npx cap add android
           npx cap sync android
-          node -e 'const fs=require("fs");const path=require("path");const strPath="android/app/src/main/res/values/strings.xml";if(fs.existsSync(strPath)){let st=fs.readFileSync(strPath,"utf8");st=st.replace(/(<string name="app_name">)[^<]*(<\/string>)/g,"$1نبض اليوم$2");fs.writeFileSync(strPath,st);}const zlib=require("zlib");const W=192,H=192;const raw=Buffer.alloc((W*4+1)*H);for(let y=0;y<H;y++){raw[y*(W*4+1)]=0;for(let x=0;x<W;x++){const t=(x+y)/(W+H);let r=Math.round(29*(1-t)+14*(1-t)+16*(t));let g=Math.round(78*(1-t)+165*t);let b=Math.round(216*(1-t)+233*t);let a=255;const cx=96,cy=96,rad=66;const dx=x-cx,dy=y-cy,d2=dx*dx+dy*dy;if(d2<=rad*rad){r=255;g=255;b=255;if(Math.abs(dy-8)<=6&&Math.abs(dx)<=38){r=14;g=116;b=144;}if(Math.abs(dx+18)<=5&&dy>=-24&&dy<=14){r=16;g=185;b=129;}}const idx=y*(W*4+1)+1+x*4;raw[idx]=r;raw[idx+1]=g;raw[idx+2]=b;raw[idx+3]=a;}}function crc32(buf){let c=0xffffffff;for(let i=0;i<buf.length;i++){c^=buf[i];for(let k=0;k<8;k++)c=(c>>>1)^(c&1?0xedb88320:0);}return (c^0xffffffff)>>>0;}function chunk(type,data){const t=Buffer.from(type,"ascii");const len=Buffer.alloc(4);len.writeUInt32BE(data.length,0);const crc=Buffer.alloc(4);crc.writeUInt32BE(crc32(Buffer.concat([t,data])),0);return Buffer.concat([len,t,data,crc]);}const ihdr=Buffer.alloc(13);ihdr.writeUInt32BE(W,0);ihdr.writeUInt32BE(H,4);ihdr[8]=8;ihdr[9]=6;const idat=zlib.deflateSync(raw);const png=Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk("IHDR",ihdr),chunk("IDAT",idat),chunk("IEND",Buffer.alloc(0))]);const resDir="android/app/src/main/res";for(const d of fs.readdirSync(resDir)){if(d.startsWith("mipmap")){const full=path.join(resDir,d);for(const f of fs.readdirSync(full)){if(f.endsWith(".png")){fs.writeFileSync(path.join(full,f),png);}}}}'
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+
+            const strPath = "android/app/src/main/res/values/strings.xml";
+            if (fs.existsSync(strPath)) {
+              let st = fs.readFileSync(strPath, "utf8");
+              st = st.replace(/(<string name="app_name">)[^<]*(<\/string>)/g, "$1نبض اليوم$2");
+              fs.writeFileSync(strPath, st);
+            }
+
+            const buildGradlePath = "android/app/build.gradle";
+            if (fs.existsSync(buildGradlePath)) {
+              let bg = fs.readFileSync(buildGradlePath, "utf8");
+              const vCode = 100 + Number(process.env.GITHUB_RUN_NUMBER || 1);
+              const vName = "1.0." + Number(process.env.GITHUB_RUN_NUMBER || 1);
+              bg = bg.replace(/versionCode\s+\d+/, "versionCode " + vCode);
+              bg = bg.replace(/versionName\s+"[^"]+"/, "versionName \"" + vName + "\"");
+
+              if (process.env.KEYSTORE_BASE64 && process.env.KEYSTORE_PASSWORD && process.env.KEY_ALIAS && process.env.KEY_PASSWORD) {
+                fs.writeFileSync("android/app/release-key.jks", Buffer.from(process.env.KEYSTORE_BASE64, "base64"));
+                const signingBlock = `
+    signingConfigs {
+        release {
+            storeFile file("release-key.jks")
+            storePassword "${process.env.KEYSTORE_PASSWORD}"
+            keyAlias "${process.env.KEY_ALIAS}"
+            keyPassword "${process.env.KEY_PASSWORD}"
+        }
+    }
+`;
+                bg = bg.replace(/buildTypes\s*\{/, signingBlock + "\n    buildTypes {");
+                bg = bg.replace(/(debug\s*\{[\s\S]*?)(\n\s*\})/, "$1\n            signingConfig signingConfigs.release$2");
+                bg = bg.replace(/(release\s*\{[\s\S]*?)(\n\s*\})/, "$1\n            signingConfig signingConfigs.release$2");
+              }
+              fs.writeFileSync(buildGradlePath, bg);
+            }
+
+            const zlib = require("zlib");
+            const W = 192, H = 192;
+            const raw = Buffer.alloc((W * 4 + 1) * H);
+            for (let y = 0; y < H; y++) {
+              raw[y * (W * 4 + 1)] = 0;
+              for (let x = 0; x < W; x++) {
+                const t = (x + y) / (W + H);
+                let r = Math.round(29 * (1 - t) + 14 * t);
+                let g = Math.round(78 * (1 - t) + 165 * t);
+                let b = Math.round(216 * (1 - t) + 233 * t);
+                let a = 255;
+                const dx = x - 96, dy = y - 96;
+                if (dx * dx + dy * dy <= 66 * 66) {
+                  r = 255; g = 255; b = 255;
+                  if (Math.abs(dy - 8) <= 6 && Math.abs(dx) <= 38) { r = 14; g = 116; b = 144; }
+                  if (Math.abs(dx + 18) <= 5 && dy >= -24 && dy <= 14) { r = 16; g = 185; b = 129; }
+                }
+                const idx = y * (W * 4 + 1) + 1 + x * 4;
+                raw[idx] = r; raw[idx + 1] = g; raw[idx + 2] = b; raw[idx + 3] = a;
+              }
+            }
+            function crc32(buf) {
+              let c = 0xffffffff;
+              for (let i = 0; i < buf.length; i++) {
+                c ^= buf[i];
+                for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (c & 1 ? 0xedb88320 : 0);
+              }
+              return (c ^ 0xffffffff) >>> 0;
+            }
+            function chunk(type, data) {
+              const t = Buffer.from(type, "ascii");
+              const len = Buffer.alloc(4); len.writeUInt32BE(data.length, 0);
+              const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(Buffer.concat([t, data])), 0);
+              return Buffer.concat([len, t, data, crc]);
+            }
+            const ihdr = Buffer.alloc(13);
+            ihdr.writeUInt32BE(W, 0); ihdr.writeUInt32BE(H, 4); ihdr[8] = 8; ihdr[9] = 6;
+            const idat = zlib.deflateSync(raw);
+            const png = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", ihdr), chunk("IDAT", idat), chunk("IEND", Buffer.alloc(0))]);
+            const resDir = "android/app/src/main/res";
+            for (const d of fs.readdirSync(resDir)) {
+              if (d.startsWith("mipmap")) {
+                const full = path.join(resDir, d);
+                for (const f of fs.readdirSync(full)) {
+                  if (f.endsWith(".png")) fs.writeFileSync(path.join(full, f), png);
+                }
+              }
+            }
+          '
 
       - name: Build APK
         run: |
