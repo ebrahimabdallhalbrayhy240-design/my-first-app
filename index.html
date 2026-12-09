@@ -2,249 +2,98 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>نبض اليوم</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-a: #0b172a;
-      --bg-b: #13294b;
-      --bg-c: #1d4ed8;
-      --card: rgba(15, 28, 52, 0.68);
-      --card-border: rgba(255, 255, 255, 0.16);
-      --accent: #38bdf8;
-      --accent-2: #34d399;
-      --danger: #fb7185;
+      --bg-1: #0b192c;
+      --bg-2: #123354;
+      --card: rgba(15, 36, 59, 0.88);
+      --card-border: rgba(125, 211, 252, 0.18);
       --text: #f8fafc;
-      --muted: #cbd5e1;
-      --radius: 24px;
+      --muted: #94a3b8;
+      --accent: #0ea5e9;
+      --accent-2: #10b981;
+      --danger: #ef4444;
+      --gold: #facc15;
     }
-
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      min-height: 100%;
-      font-family: 'Cairo', 'Tajawal', system-ui, sans-serif;
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(160deg, var(--bg-1), var(--bg-2) 55%, #0f4c5c);
       color: var(--text);
-      background: linear-gradient(160deg, var(--bg-a) 0%, var(--bg-b) 55%, var(--bg-c) 100%);
-      overflow-x: hidden;
+      padding: 16px 14px 96px;
     }
-
-    body.theme-morning {
-      --bg-a: #1e3a8a;
-      --bg-b: #0284c7;
-      --bg-c: #f59e0b;
-    }
-
-    body.theme-evening {
-      --bg-a: #1e1b4b;
-      --bg-b: #701a75;
-      --bg-c: #ea580c;
-    }
-
-    body.theme-night {
-      --bg-a: #060b19;
-      --bg-b: #0f172a;
-      --bg-c: #1e293b;
-    }
-
-    .ambient-glow {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      background:
-        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.22), transparent 42%),
-        radial-gradient(circle at 85% 80%, rgba(52, 211, 153, 0.16), transparent 45%);
-    }
-
-    .app {
-      position: relative;
-      z-index: 1;
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 16px 14px 88px;
-    }
-
-    .top-card {
+    .container { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .card {
       background: var(--card);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
       border: 1px solid var(--card-border);
-      border-radius: var(--radius);
-      padding: 18px;
-      margin-bottom: 14px;
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
+      border-radius: 18px;
+      padding: 16px;
+      backdrop-filter: blur(10px);
     }
-
-    .brand-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .brand { font-size: 1.35rem; font-weight: 800; }
+    .pill-btn {
+      background: rgba(14, 165, 233, 0.18);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      color: #e0f2fe;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .clock-box {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
       margin-bottom: 12px;
     }
-
-    .app-title {
-      margin: 0;
-      font-family: 'Tajawal', 'Cairo', sans-serif;
-      font-size: 1.45rem;
-      font-weight: 800;
-      letter-spacing: -0.3px;
-    }
-
-    .badge-time {
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.18);
-      border: 1px solid rgba(56, 189, 248, 0.38);
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: #e0f2fe;
-    }
-
-    .clock-box {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding: 12px 14px;
-      border-radius: 18px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.11);
-    }
-
-    .clock-now {
-      font-family: 'Tajawal', 'Cairo', sans-serif;
-      font-size: 1.55rem;
-      font-weight: 800;
-      direction: ltr;
-      color: #fde047;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .date-now {
-      font-size: 0.86rem;
-      color: var(--muted);
-    }
-
-    .summary-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-top: 14px;
-    }
-
-    .mini-stat {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.11);
-      border-radius: 18px;
+    .clock { font-size: 2rem; font-weight: 800; color: var(--gold); direction: ltr; }
+    .dates { color: #cbd5e1; font-size: 0.92rem; margin-top: 4px; }
+    .hijri { color: #7dd3fc; font-size: 0.92rem; margin-top: 3px; font-weight: 600; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .stat {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 14px;
       padding: 12px 8px;
       text-align: center;
     }
+    .stat-val { font-size: 1.2rem; font-weight: 800; color: #38bdf8; }
+    .stat-lbl { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
 
-    .mini-val {
-      font-family: 'Tajawal', 'Cairo', sans-serif;
-      font-size: 1.15rem;
-      font-weight: 800;
-      direction: ltr;
-      font-variant-numeric: tabular-nums;
-      color: #7dd3fc;
-    }
-
-    .mini-lbl {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .panel {
-      display: none;
-      background: var(--card);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid var(--card-border);
-      border-radius: var(--radius);
-      padding: 18px;
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
-    }
-
-    .panel.active { display: block; animation: fadeUp 0.22s ease; }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .sec-head {
-      margin: 0 0 12px;
-      font-family: 'Tajawal', 'Cairo', sans-serif;
-      font-size: 1.08rem;
-      font-weight: 800;
-    }
-
-    .progress-wrap {
-      height: 10px;
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 14px;
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--accent), var(--accent-2));
-      transition: width 0.3s ease;
-    }
-
-    .form-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-    }
-
+    .section-title { font-size: 1.08rem; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     input, select, textarea {
-      font-family: 'Cairo', 'Tajawal', sans-serif;
-      color: #fff;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 15px;
+      background: rgba(8, 22, 38, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: var(--text);
+      border-radius: 12px;
       padding: 10px 12px;
-      font-size: 0.9rem;
+      font-size: 0.95rem;
       outline: none;
     }
-
-    input:focus, textarea:focus, select:focus {
-      border-color: var(--accent);
-    }
-
-    input { flex: 1; min-width: 140px; }
-
-    button.btn-primary {
-      font-family: 'Cairo', 'Tajawal', sans-serif;
-      background: linear-gradient(135deg, #0284c7, #0ea5e9);
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    .flex-1 { flex: 1; min-width: 140px; }
+    button.btn {
+      background: var(--accent);
       color: #fff;
       border: none;
-      border-radius: 15px;
+      border-radius: 12px;
       padding: 10px 16px;
-      font-weight: 800;
-      font-size: 0.88rem;
+      font-weight: 700;
       cursor: pointer;
     }
-
-    button.btn-primary:active { transform: scale(0.97); }
-
-    .item-list {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
+    button.btn-green { background: var(--accent-2); }
+    button.btn-del {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
     }
 
     .list-item {
@@ -252,390 +101,1021 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      padding: 12px 14px;
-      border-radius: 17px;
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .task-left { display: flex; align-items: center; gap: 10px; flex: 1; }
+    .done-text { text-decoration: line-through; color: var(--muted); }
+
+    .water-bar-wrap { background: rgba(255,255,255,0.08); border-radius: 999px; height: 12px; overflow: hidden; margin: 10px 0; }
+    .water-bar { height: 100%; background: linear-gradient(90deg, #0284c7, #22d3ee); width: 0%; transition: width 0.25s; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 9px 8px; border-bottom: 1px solid rgba(148, 163, 184, 0.16); text-align: right; }
+    th { color: #7dd3fc; font-weight: 700; }
+    .inc { color: #34d399; font-weight: 700; }
+    .exp { color: #f87171; font-weight: 700; }
+
+    textarea {
+      width: 100%;
+      min-height: 130px;
+      resize: vertical;
+      text-align: right;
+      line-height: 1.6;
+    }
+    .note-card {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .note-meta { font-size: 0.76rem; color: var(--muted); margin-top: 6px; display: flex; justify-content: space-between; align-items: center; }
+
+    .info-box {
+      background: rgba(255, 255, 255, 0.04);
+      border-right: 3px solid var(--accent);
+      border-radius: 10px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+      line-height: 1.55;
+      font-size: 0.9rem;
     }
 
-    .task-main {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      cursor: pointer;
-      flex: 1;
-    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: flex; flex-direction: column; gap: 14px; }
 
-    .task-check {
-      width: 22px;
-      height: 22px;
-      border-radius: 8px;
-      border: 2px solid var(--accent);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.85rem;
-      font-weight: 800;
-      flex-shrink: 0;
+    .bottom-nav {
+      position: fixed;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 660px;
+      background: rgba(9, 24, 42, 0.96);
+      border: 1px solid rgba(125, 211, 252, 0.22);
+      border-radius: 18px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      z-index: 50;
     }
-
-    .task-done .task-check {
-      background: var(--accent-2);
-      border-color: var(--accent-2);
-      color: #06281e;
-    }
-
-    .task-done .task-text {
-      text-decoration: line-through;
-      opacity: 0.6;
-    }
-
-    .del-btn {
-      background: rgba(251, 113, 133, 0.18);
-      color: #fecdd3;
-      border: 1px solid rgba(251, 113, 133, 0.35);
-      border-radius: 11px;
-      padding: 5px 10px;
-      font-family: 'Cairo', sans-serif;
+    .nav-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-radius: 13px;
+      padding: 8px 4px;
       font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
     }
-
-    .water-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 14px;
-      padding: 12px 14px;
-      border-radius: 17px;
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.26);
-    }
-
-    textarea {
-      width: 100%;
-      min-height: 150px;
-      resize: vertical;
-      line-height: 1.7;
-    }
-
-    .nav-bar {
-      position: fixed;
-      bottom: 12px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: calc(100% - 28px);
-      max-width: 690px;
-      z-index: 10;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      padding: 7px;
-      border-radius: 22px;
-      background: rgba(9, 18, 36, 0.86);
-      backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.36);
-    }
-
-    .nav-btn {
-      font-family: 'Cairo', 'Tajawal', sans-serif;
-      background: transparent;
-      color: var(--muted);
-      border: none;
-      border-radius: 16px;
-      padding: 9px 6px;
-      font-weight: 800;
-      font-size: 0.86rem;
-      cursor: pointer;
-    }
-
-    .nav-btn.active {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(52, 211, 153, 0.22));
-      color: #ffffff;
-    }
+    .nav-btn.active { background: rgba(14, 165, 233, 0.22); color: #fff; }
   </style>
 </head>
 <body>
-  <div class="ambient-glow"></div>
-
-  <div class="app">
-    <header class="top-card">
-      <div class="brand-row">
-        <h1 class="app-title">نبض اليوم</h1>
-        <span class="badge-time" id="day-mood">أجواء اليوم</span>
+  <div class="container">
+    <div class="card">
+      <div class="top-bar">
+        <div class="brand">نبض اليوم</div>
+        <button class="pill-btn" onclick="showMorningTip()">إشراقة الصباح</button>
       </div>
-
       <div class="clock-box">
-        <div class="clock-now" id="clock">--:--:--</div>
-        <div class="date-now" id="date-str">--</div>
+        <div class="clock" id="clock">--:--:--</div>
+        <div class="dates" id="gregDate"></div>
+        <div class="hijri" id="hijriDate"></div>
       </div>
-
-      <div class="summary-grid">
-        <div class="mini-stat">
-          <div class="mini-val" id="stat-tasks">0/0</div>
-          <div class="mini-lbl">المهام المنجزة</div>
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-val" id="statTasks">0/0</div>
+          <div class="stat-lbl">المهام المنجزة</div>
         </div>
-        <div class="mini-stat">
-          <div class="mini-val" id="stat-net">0</div>
-          <div class="mini-lbl">صافي اليوم</div>
+        <div class="stat">
+          <div class="stat-val" id="statNet">0</div>
+          <div class="stat-lbl">صافي اليوم</div>
         </div>
-        <div class="mini-stat">
-          <div class="mini-val" id="stat-water">0/8</div>
-          <div class="mini-lbl">أكواب الماء</div>
+        <div class="stat">
+          <div class="stat-val" id="statWater">0/8</div>
+          <div class="stat-lbl">أكواب الماء</div>
         </div>
       </div>
-    </header>
+    </div>
 
-    <section class="panel active" id="tab-tasks">
-      <h2 class="sec-head">مهامك اليومية</h2>
-      <div class="progress-wrap">
-        <div class="progress-fill" id="task-progress"></div>
-      </div>
-
-      <div class="form-row">
-        <input id="task-input" type="text" placeholder="أضف مهمة لليوم..." />
-        <button class="btn-primary" onclick="addTask()">إضافة</button>
-      </div>
-
-      <div class="item-list" id="task-list"></div>
-
-      <div class="water-row">
-        <div>
-          <strong>تتبع الماء اليومي</strong>
-          <div class="date-now">هدف 8 أكواب خلال اليوم</div>
+    <!-- المهام والجدول والماء -->
+    <div class="tab-panel active" id="panel-tasks">
+      <div class="card">
+        <div class="section-title">
+          <span>جدول المهام اليومية</span>
+          <span id="taskPercent" style="color:#38bdf8;font-size:0.85rem;">0%</span>
         </div>
-        <button class="btn-primary" onclick="addWater()">+ كوب ماء</button>
-      </div>
-    </section>
-
-    <section class="panel" id="tab-finance">
-      <h2 class="sec-head">سجل المصروفات والدخل</h2>
-      <div class="form-row">
-        <input id="fin-title" type="text" placeholder="البيان (مثال: فطور، مواصلات)" />
-        <input id="fin-amount" type="number" inputmode="decimal" placeholder="المبلغ" style="max-width:110px;" />
-        <select id="fin-type">
-          <option value="expense">مصروف</option>
-          <option value="income">دخل</option>
-        </select>
-        <button class="btn-primary" onclick="addFinance()">تسجيل</button>
+        <div class="row">
+          <input type="time" id="taskTime" value="08:00" />
+          <input type="text" id="taskInput" class="flex-1" placeholder="أضف مهمة أو موعداً لليوم..." />
+          <button class="btn" onclick="addTask()">إضافة</button>
+        </div>
+        <div id="tasksList"></div>
       </div>
 
-      <div class="item-list" id="fin-list"></div>
-    </section>
-
-    <section class="panel" id="tab-notes">
-      <h2 class="sec-head">مفكرة سريعة وأفكار</h2>
-      <textarea id="note-box" placeholder="اكتب أفكارك، مواعيدك، أو أي ملاحظات تهمك اليوم..."></textarea>
-      <div class="form-row" style="margin-top:10px;">
-        <button class="btn-primary" onclick="saveNote()">حفظ الملاحظة</button>
+      <div class="card">
+        <div class="section-title">
+          <span>تتبع شرب الماء اليومي</span>
+          <span id="waterStatus" style="color:#22d3ee;font-size:0.85rem;">0 من 8 أكواب</span>
+        </div>
+        <div class="water-bar-wrap"><div class="water-bar" id="waterBar"></div></div>
+        <div class="row" style="margin-bottom:0;justify-content:space-between;">
+          <button class="btn btn-green" onclick="changeWater(1)">+ كوب ماء</button>
+          <button class="pill-btn" onclick="changeWater(-1)">- إنقاص كوب</button>
+          <button class="pill-btn" onclick="resetWater()">تصفير اليوم</button>
+        </div>
       </div>
-      <div class="date-now" id="note-status">يتم الحفظ تلقائياً على جهازك.</div>
-    </section>
+    </div>
+
+    <!-- المالية -->
+    <div class="tab-panel" id="panel-finance">
+      <div class="card">
+        <div class="section-title">سجل المصروفات والدخل</div>
+        <div class="row">
+          <input type="text" id="finDesc" class="flex-1" placeholder="البيان (مثال: فطور، راتب...)" />
+          <input type="number" id="finAmount" style="width:110px;" placeholder="المبلغ" min="0" step="any" />
+          <select id="finType">
+            <option value="expense">مصروف</option>
+            <option value="income">دخل</option>
+          </select>
+          <button class="btn" onclick="addFinance()">تسجيل</button>
+        </div>
+        <div class="stats" style="margin-bottom:12px;">
+          <div class="stat"><div class="stat-val inc" id="totalInc">0</div><div class="stat-lbl">إجمالي الدخل</div></div>
+          <div class="stat"><div class="stat-val exp" id="totalExp">0</div><div class="stat-lbl">إجمالي المصروف</div></div>
+          <div class="stat"><div class="stat-val" id="totalBal">0</div><div class="stat-lbl">الرصيد الصافي</div></div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>البيان</th>
+                <th>النوع</th>
+                <th>المبلغ</th>
+                <th>الوقت</th>
+                <th>حذف</th>
+              </tr>
+            </thead>
+            <tbody id="finTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- المفكرة -->
+    <div class="tab-panel" id="panel-notes">
+      <div class="card">
+        <div class="section-title">مفكرة سريعة وأفكار</div>
+        <textarea id="noteInput" placeholder="اكتب أفكارك، مواعيدك، أو ملاحظاتك هنا..."></textarea>
+        <div class="row" style="margin-top:10px;justify-content:space-between;align-items:center;">
+          <span id="noteMsg" style="font-size:0.84rem;color:#34d399;"></span>
+          <button class="btn" onclick="saveNote()">حفظ الملاحظة</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title">الملاحظات المحفوظة</div>
+        <div id="notesList"></div>
+      </div>
+    </div>
+
+    <!-- الهجري -->
+    <div class="tab-panel" id="panel-hijri">
+      <div class="card">
+        <div class="section-title">التقويم الهجري والميلادي</div>
+        <div class="info-box" id="hijriCardDetail"></div>
+        <div class="info-box">
+          <strong>أيام الأسبوع والمواسم:</strong> يُنصح بمراجعة مهامك اليومية صباحاً وتحديث سجل المصروفات أولاً بأول للحفاظ على وضوح خطتك.
+        </div>
+      </div>
+    </div>
+
+    <!-- العلم والخبر -->
+    <div class="tab-panel" id="panel-knowledge">
+      <div class="card">
+        <div class="section-title">
+          <span>العلم والمعرفة</span>
+          <button class="pill-btn" onclick="nextFact()">فائدة جديدة</button>
+        </div>
+        <div class="info-box" id="scienceBox"></div>
+      </div>
+      <div class="card">
+        <div class="section-title">لوحة الخبر والتنبيهات</div>
+        <div class="row">
+          <input type="text" id="newsInput" class="flex-1" placeholder="أضف خبراً أو تنبيهاً يهمك..." />
+          <button class="btn" onclick="addNews()">إضافة خبر</button>
+        </div>
+        <div id="newsList"></div>
+      </div>
+    </div>
   </div>
 
-  <nav class="nav-bar">
-    <button class="nav-btn active" data-tab="tab-tasks" onclick="switchTab('tab-tasks', this)">المهام</button>
-    <button class="nav-btn" data-tab="tab-finance" onclick="switchTab('tab-finance', this)">المالية</button>
-    <button class="nav-btn" data-tab="tab-notes" onclick="switchTab('tab-notes', this)">المفكرة</button>
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('tasks', this)">المهام</button>
+    <button class="nav-btn" onclick="switchTab('finance', this)">المالية</button>
+    <button class="nav-btn" onclick="switchTab('notes', this)">المفكرة</button>
+    <button class="nav-btn" onclick="switchTab('hijri', this)">الهجري</button>
+    <button class="nav-btn" onclick="switchTab('knowledge', this)">العلم والخبر</button>
   </nav>
 
   <script>
-    const STORE_KEY = 'dailypulse_v1_data';
-    let state = {
+    const STORAGE_KEY = "dailypulse_v2_data";
+    const defaultData = {
       tasks: [
-        { id: 1, text: 'مراجعة جدول اليوم وأولويات العمل', done: false },
-        { id: 2, text: 'تنظيم المصروفات اليومية', done: false }
+        { id: 1, time: "08:00", title: "مراجعة جدول اليوم وأولويات العمل", done: false },
+        { id: 2, time: "10:00", title: "تنظيم المصروفات اليومية", done: false }
       ],
-      finance: [],
       water: 0,
-      note: ''
+      waterGoal: 8,
+      finance: [],
+      notes: [],
+      news: [
+        { id: 1, text: "مرحباً بك في تحديث تطبيق «نبض اليوم» المنظم مع المفكرة والجدول والتقويم الهجري." }
+      ],
+      factIdx: 0
     };
+
+    const facts = [
+      "شرب الماء بانتظام يساعد على تحسين التركيز الذهني وتنظيم حرارة الجسم ودعم الدورة الدموية.",
+      "تقسيم المهام الكبيرة إلى خطوات صغيرة محددة بوقت يزيد احتمالية إنجازها دون تأجيل.",
+      "تسجيل المصروفات اليومية فور حدوثها يمنحك رؤية أوضح للادخار وتجنب الهدر المالي."
+    ];
+
+    const tips = [
+      "ابدأ يومك بأهم مهمة واحدة قبل الانشغال بالتفاصيل الجانبية.",
+      "كوب ماء في الصباح ونظرة سريعة على جدولك يصنعان فرقاً واضحاً في طاقتك.",
+      "التنظيم البسيط اليومي أفضل من خطة معقدة لا تُنفّذ."
+    ];
+
+    let state = loadState();
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORE_KEY);
-        if (raw) state = Object.assign(state, JSON.parse(raw));
-      } catch (_) {}
-      document.getElementById('note-box').value = state.note || '';
-      renderAll();
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultData);
+        return { ...structuredClone(defaultData), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(defaultData);
+      }
     }
 
     function saveState() {
-      try {
-        localStorage.setItem(STORE_KEY, JSON.stringify(state));
-      } catch (_) {}
-      renderSummary();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
     }
 
-    function switchTab(tabId, btn) {
-      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById(tabId).classList.add('active');
-      if (btn) btn.classList.add('active');
+    function switchTab(tab, btn) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.getElementById("panel-" + tab).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+
+    function showMorningTip() {
+      const tip = tips[Math.floor(Math.random() * tips.length)];
+      alert("إشراقة الصباح:\n" + tip);
     }
 
     function updateClock() {
       const now = new Date();
-      const h = now.getHours();
-      document.body.classList.remove('theme-morning', 'theme-evening', 'theme-night');
+      document.getElementById("clock").textContent = now.toLocaleTimeString("en-US", { hour12: true });
+      const gStr = now.toLocaleDateString("ar-EG", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+      document.getElementById("gregDate").textContent = gStr;
 
-      let mood = 'أجواء النهار';
-      if (h < 5 || h >= 20) {
-        document.body.classList.add('theme-night');
-        mood = 'هدوء الليل';
-      } else if (h < 9) {
-        document.body.classList.add('theme-morning');
-        mood = 'إشراقة الصباح';
-      } else if (h >= 16) {
-        document.body.classList.add('theme-evening');
-        mood = 'مساء دافئ';
-      }
-      document.getElementById('day-mood').textContent = mood;
-
+      let hStr = "";
       try {
-        document.getElementById('clock').textContent = now.toLocaleTimeString('en-US', {
-          hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
-        });
-        document.getElementById('date-str').textContent = now.toLocaleDateString('ar-EG', {
-          weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
-        });
-      } catch (_) {
-        document.getElementById('clock').textContent = now.toTimeString().slice(0, 8);
-        document.getElementById('date-str').textContent = now.toISOString().slice(0, 10);
+        hStr = new Intl.DateTimeFormat("ar-SA-u-ca-islamic", {
+          weekday: "long", year: "numeric", month: "long", day: "numeric"
+        }).format(now);
+      } catch {
+        hStr = "التقويم الهجري";
       }
+      document.getElementById("hijriDate").textContent = hStr;
+      document.getElementById("hijriCardDetail").innerHTML =
+        `<strong>التاريخ الهجري:</strong> ${hStr}<br><strong>التاريخ الميلادي:</strong> ${gStr}`;
     }
 
     function addTask() {
-      const inp = document.getElementById('task-input');
-      const val = inp.value.trim();
-      if (!val) return;
-      state.tasks.unshift({ id: Date.now(), text: val, done: false });
-      inp.value = '';
+      const inp = document.getElementById("taskInput");
+      const tm = document.getElementById("taskTime");
+      const title = inp.value.trim();
+      if (!title) return;
+      state.tasks.unshift({ id: Date.now(), time: tm.value || "09:00", title, done: false });
+      inp.value = "";
       saveState();
-      renderTasks();
     }
 
     function toggleTask(id) {
       const t = state.tasks.find(x => x.id === id);
       if (t) t.done = !t.done;
       saveState();
-      renderTasks();
     }
 
-    function delTask(id) {
+    function deleteTask(id) {
       state.tasks = state.tasks.filter(x => x.id !== id);
       saveState();
-      renderTasks();
     }
 
-    function addWater() {
-      state.water = (state.water + 1) % 9;
+    function changeWater(delta) {
+      state.water = Math.max(0, Math.min(20, state.water + delta));
       saveState();
-      renderSummary();
     }
 
-    function renderTasks() {
-      const box = document.getElementById('task-list');
-      box.innerHTML = '';
-      state.tasks.forEach(t => {
-        const div = document.createElement('div');
-        div.className = 'list-item' + (t.done ? ' task-done' : '');
-        div.innerHTML = `
-          <div class="task-main" onclick="toggleTask(${t.id})">
-            <div class="task-check">${t.done ? '✓' : ''}</div>
-            <span class="task-text">${escapeHtml(t.text)}</span>
-          </div>
-          <button class="del-btn" onclick="delTask(${t.id})">حذف</button>
-        `;
-        box.appendChild(div);
-      });
-      renderSummary();
+    function resetWater() {
+      state.water = 0;
+      saveState();
     }
 
     function addFinance() {
-      const titleEl = document.getElementById('fin-title');
-      const amtEl = document.getElementById('fin-amount');
-      const typeEl = document.getElementById('fin-type');
-      const title = titleEl.value.trim();
-      const amount = parseFloat(amtEl.value);
-      if (!title || isNaN(amount) || amount <= 0) return;
-
-      state.finance.unshift({
-        id: Date.now(),
-        title,
-        amount,
-        type: typeEl.value
-      });
-      titleEl.value = '';
-      amtEl.value = '';
+      const desc = document.getElementById("finDesc").value.trim();
+      const amt = parseFloat(document.getElementById("finAmount").value);
+      const type = document.getElementById("finType").value;
+      if (!desc || isNaN(amt) || amt <= 0) return;
+      const time = new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+      state.finance.unshift({ id: Date.now(), desc, amount: amt, type, time });
+      document.getElementById("finDesc").value = "";
+      document.getElementById("finAmount").value = "";
       saveState();
-      renderFinance();
     }
 
-    function delFinance(id) {
+    function deleteFinance(id) {
       state.finance = state.finance.filter(x => x.id !== id);
       saveState();
-      renderFinance();
-    }
-
-    function renderFinance() {
-      const box = document.getElementById('fin-list');
-      box.innerHTML = '';
-      state.finance.forEach(f => {
-        const sign = f.type === 'income' ? '+' : '-';
-        const color = f.type === 'income' ? '#34d399' : '#fb7185';
-        const div = document.createElement('div');
-        div.className = 'list-item';
-        div.innerHTML = `
-          <div>
-            <strong>${escapeHtml(f.title)}</strong>
-          </div>
-          <div style="display:flex;align-items:center;gap:8px;">
-            <span style="font-family:'Tajawal',sans-serif;font-weight:800;direction:ltr;color:${color};">${sign}${f.amount}</span>
-            <button class="del-btn" onclick="delFinance(${f.id})">حذف</button>
-          </div>
-        `;
-        box.appendChild(div);
-      });
-      renderSummary();
     }
 
     function saveNote() {
-      state.note = document.getElementById('note-box').value;
+      const ta = document.getElementById("noteInput");
+      const text = ta.value.trim();
+      const msg = document.getElementById("noteMsg");
+      if (!text) {
+        msg.style.color = "#f87171";
+        msg.textContent = "اكتب ملاحظة أولاً قبل الحفظ.";
+        return;
+      }
+      const dateStr = new Date().toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" });
+      state.notes.unshift({ id: Date.now(), text, date: dateStr });
+      ta.value = "";
       saveState();
-      document.getElementById('note-status').textContent = 'تم حفظ الملاحظة بنجاح.';
+      msg.style.color = "#34d399";
+      msg.textContent = "تم حفظ الملاحظة بنجاح.";
+      setTimeout(() => { msg.textContent = ""; }, 2500);
     }
 
-    function renderSummary() {
-      const total = state.tasks.length;
-      const done = state.tasks.filter(x => x.done).length;
-      document.getElementById('stat-tasks').textContent = `${done}/${total}`;
-      const pct = total ? Math.round((done / total) * 100) : 0;
-      document.getElementById('task-progress').style.width = `${pct}%`;
+    function deleteNote(id) {
+      state.notes = state.notes.filter(x => x.id !== id);
+      saveState();
+    }
 
-      let net = 0;
-      state.finance.forEach(f => {
-        net += f.type === 'income' ? f.amount : -f.amount;
-      });
-      document.getElementById('stat-net').textContent = net;
-      document.getElementById('stat-water').textContent = `${state.water}/8`;
+    function nextFact() {
+      state.factIdx = (state.factIdx + 1) % facts.length;
+      saveState();
+    }
+
+    function addNews() {
+      const inp = document.getElementById("newsInput");
+      const text = inp.value.trim();
+      if (!text) return;
+      state.news.unshift({ id: Date.now(), text });
+      inp.value = "";
+      saveState();
+    }
+
+    function deleteNews(id) {
+      state.news = state.news.filter(x => x.id !== id);
+      saveState();
     }
 
     function escapeHtml(s) {
-      return s.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      return s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     }
 
     function renderAll() {
-      renderTasks();
-      renderFinance();
-      renderSummary();
+      const doneCount = state.tasks.filter(t => t.done).length;
+      const totalTasks = state.tasks.length;
+      const pct = totalTasks ? Math.round((doneCount / totalTasks) * 100) : 0;
+
+      document.getElementById("statTasks").textContent = `${doneCount}/${totalTasks}`;
+      document.getElementById("taskPercent").textContent = `${pct}%`;
+
+      document.getElementById("tasksList").innerHTML = totalTasks
+        ? state.tasks.map(t => `
+          <div class="list-item">
+            <div class="task-left">
+              <input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTask(${t.id})" />
+              <span style="color:#7dd3fc;font-size:0.84rem;min-width:46px;">${escapeHtml(t.time)}</span>
+              <span class="${t.done ? "done-text" : ""}">${escapeHtml(t.title)}</span>
+            </div>
+            <button class="btn-del" onclick="deleteTask(${t.id})">حذف</button>
+          </div>
+        `).join("")
+        : `<div class="info-box">لا توجد مهام مضافة اليوم بعد.</div>`;
+
+      document.getElementById("statWater").textContent = `${state.water}/${state.waterGoal}`;
+      document.getElementById("waterStatus").textContent = `${state.water} من ${state.waterGoal} أكواب`;
+      const wPct = Math.min(100, Math.round((state.water / state.waterGoal) * 100));
+      document.getElementById("waterBar").style.width = wPct + "%";
+
+      let inc = 0, exp = 0;
+      for (const item of state.finance) {
+        if (item.type === "income") inc += item.amount;
+        else exp += item.amount;
+      }
+      const net = inc - exp;
+      document.getElementById("totalInc").textContent = inc.toLocaleString();
+      document.getElementById("totalExp").textContent = exp.toLocaleString();
+      document.getElementById("totalBal").textContent = net.toLocaleString();
+      document.getElementById("statNet").textContent = net.toLocaleString();
+
+      document.getElementById("finTableBody").innerHTML = state.finance.length
+        ? state.finance.map(item => `
+          <tr>
+            <td>${escapeHtml(item.desc)}</td>
+            <td class="${item.type === "income" ? "inc" : "exp"}">${item.type === "income" ? "دخل" : "مصروف"}</td>
+            <td>${item.amount.toLocaleString()}</td>
+            <td>${escapeHtml(item.time)}</td>
+            <td><button class="btn-del" onclick="deleteFinance(${item.id})">حذف</button></td>
+          </tr>
+        `).join("")
+
+
+
+
+
+
+cd ~/my-first-app
+
+cat << 'EOF' > index.html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نبض اليوم</title>
+  <style>
+    :root {
+      --bg-1: #0b192c;
+      --bg-2: #123354;
+      --card: rgba(15, 36, 59, 0.88);
+      --card-border: rgba(125, 211, 252, 0.18);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #0ea5e9;
+      --accent-2: #10b981;
+      --danger: #ef4444;
+      --gold: #facc15;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(160deg, var(--bg-1), var(--bg-2) 55%, #0f4c5c);
+      color: var(--text);
+      padding: 16px 14px 96px;
+    }
+    .container { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 16px;
+backdrop-filter: blur(10px);
+    }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .brand { font-size: 1.35rem; font-weight: 800; }
+    .pill-btn {
+      background: rgba(14, 165, 233, 0.18);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      color: #e0f2fe;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .clock-box {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .clock { font-size: 2rem; font-weight: 800; color: var(--gold); direction: ltr; }
+    .dates { color: #cbd5e1; font-size: 0.92rem; margin-top: 4px; }
+    .hijri { color: #7dd3fc; font-size: 0.92rem; margin-top: 3px; font-weight: 600; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .stat {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 14px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+    .stat-val { font-size: 1.2rem; font-weight: 800; color: #38bdf8; }
+    .stat-lbl { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+
+    .section-title { font-size: 1.08rem; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    input, select, textarea {
+      background: rgba(8, 22, 38, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: var(--text);
+      border-radius: 12px;
+padding: 10px 12px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    .flex-1 { flex: 1; min-width: 140px; }
+    button.btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.btn-green { background: var(--accent-2); }
+    button.btn-del {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .task-left { display: flex; align-items: center; gap: 10px; flex: 1; }
+    .done-text { text-decoration: line-through; color: var(--muted); }
+
+    .water-bar-wrap { background: rgba(255,255,255,0.08); border-radius: 999px; height: 12px; overflow: hidden; margin: 10px 0; }
+    .water-bar { height: 100%; background: linear-gradient(90deg, #0284c7, #22d3ee); width: 0%; transition: width 0.25s; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 9px 8px; border-bottom: 1px solid rgba(148, 163, 184, 0.16); text-align: right; }
+    th { color: #7dd3fc; font-weight: 700; }
+    .inc { color: #34d399; font-weight: 700; }
+    .exp { color: #f87171; font-weight: 700; }
+
+    textarea {
+      width: 100%;
+      min-height: 130px;
+      resize: vertical;
+      text-align: right;
+      line-height: 1.6;
+    }
+    .note-card {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+.note-meta { font-size: 0.76rem; color: var(--muted); margin-top: 6px; display: flex; justify-content: space-between; align-items: center; }
+
+    .info-box {
+      background: rgba(255, 255, 255, 0.04);
+      border-right: 3px solid var(--accent);
+      border-radius: 10px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+      line-height: 1.55;
+      font-size: 0.9rem;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: flex; flex-direction: column; gap: 14px; }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 660px;
+      background: rgba(9, 24, 42, 0.96);
+      border: 1px solid rgba(125, 211, 252, 0.22);
+      border-radius: 18px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      z-index: 50;
+    }
+    .nav-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-radius: 13px;
+      padding: 8px 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nav-btn.active { background: rgba(14, 165, 233, 0.22); color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="top-bar">
+        <div class="brand">نبض اليوم</div>
+        <button class="pill-btn" onclick="showMorningTip()">إشراقة الصباح</button>
+      </div>
+      <div class="clock-box">
+        <div class="clock" id="clock">--:--:--</div>
+        <div class="dates" id="gregDate"></div>
+        <div class="hijri" id="hijriDate"></div>
+      </div>
+      <div class="stats">
+        <div class="stat">
+<div class="stat-val" id="statTasks">0/0</div>
+          <div class="stat-lbl">المهام المنجزة</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val" id="statNet">0</div>
+          <div class="stat-lbl">صافي اليوم</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val" id="statWater">0/8</div>
+          <div class="stat-lbl">أكواب الماء</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- المهام والجدول والماء -->
+    <div class="tab-panel active" id="panel-tasks">
+      <div class="card">
+        <div class="section-title">
+          <span>جدول المهام اليومية</span>
+          <span id="taskPercent" style="color:#38bdf8;font-size:0.85rem;">0%</span>
+        </div>
+        <div class="row">
+          <input type="time" id="taskTime" value="08:00" />
+          <input type="text" id="taskInput" class="flex-1" placeholder="أضف مهمة أو موعداً لليوم..." />
+          <button class="btn" onclick="addTask()">إضافة</button>
+        </div>
+        <div id="tasksList"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>تتبع شرب الماء اليومي</span>
+          <span id="waterStatus" style="color:#22d3ee;font-size:0.85rem;">0 من 8 أكواب</span>
+        </div>
+        <div class="water-bar-wrap"><div class="water-bar" id="waterBar"></div></div>
+        <div class="row" style="margin-bottom:0;justify-content:space-between;">
+          <button class="btn btn-green" onclick="changeWater(1)">+ كوب ماء</button>
+          <button class="pill-btn" onclick="changeWater(-1)">- إنقاص كوب</button>
+          <button class="pill-btn" onclick="resetWater()">تصفير اليوم</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- المالية -->
+    <div class="tab-panel" id="panel-finance">
+      <div class="card">
+<div class="section-title">سجل المصروفات والدخل</div>
+        <div class="row">
+          <input type="text" id="finDesc" class="flex-1" placeholder="البيان (مثال: فطور، راتب...)" />
+          <input type="number" id="finAmount" style="width:110px;" placeholder="المبلغ" min="0" step="any" />
+          <select id="finType">
+            <option value="expense">مصروف</option>
+            <option value="income">دخل</option>
+          </select>
+          <button class="btn" onclick="addFinance()">تسجيل</button>
+        </div>
+        <div class="stats" style="margin-bottom:12px;">
+          <div class="stat"><div class="stat-val inc" id="totalInc">0</div><div class="stat-lbl">إجمالي الدخل</div></div>
+          <div class="stat"><div class="stat-val exp" id="totalExp">0</div><div class="stat-lbl">إجمالي المصروف</div></div>
+          <div class="stat"><div class="stat-val" id="totalBal">0</div><div class="stat-lbl">الرصيد الصافي</div></div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>البيان</th>
+                <th>النوع</th>
+                <th>المبلغ</th>
+                <th>الوقت</th>
+                <th>حذف</th>
+              </tr>
+            </thead>
+            <tbody id="finTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- المفكرة -->
+    <div class="tab-panel" id="panel-notes">
+      <div class="card">
+        <div class="section-title">مفكرة سريعة وأفكار</div>
+        <textarea id="noteInput" placeholder="اكتب أفكارك، مواعيدك، أو ملاحظاتك هنا..."></textarea>
+        <div class="row" style="margin-top:10px;justify-content:space-between;align-items:center;">
+          <span id="noteMsg" style="font-size:0.84rem;color:#34d399;"></span>
+          <button class="btn" onclick="saveNote()">حفظ الملاحظة</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title">الملاحظات المحفوظة</div>
+        <div id="notesList"></div>
+      </div>
+    </div>
+
+    <!-- الهجري -->
+    <div class="tab-panel" id="panel-hijri">
+      <div class="card">
+        <div class="section-title">التقويم الهجري والميلادي</div>
+        <div class="info-box" id="hijriCardDetail"></div>
+        <div class="info-box">
+          <strong>أيام الأسبوع والمواسم:</strong> يُنصح بمراجعة مهامك اليومية صباحاً وتحديث سجل المصروفات أولاً بأول للحفاظ على وضوح خطتك.
+        </div>
+      </div>
+    </div>
+
+    <!-- العلم والخبر -->
+    <div class="tab-panel" id="panel-knowledge">
+      <div class="card">
+        <div class="section-title">
+          <span>العلم والمعرفة</span>
+          <button class="pill-btn" onclick="nextFact()">فائدة جديدة</button>
+        </div>
+        <div class="info-box" id="scienceBox"></div>
+      </div>
+      <div class="card">
+        <div class="section-title">لوحة الخبر والتنبيهات</div>
+        <div class="row">
+          <input type="text" id="newsInput" class="flex-1" placeholder="أضف خبراً أو تنبيهاً يهمك..." />
+          <button class="btn" onclick="addNews()">إضافة خبر</button>
+        </div>
+        <div id="newsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('tasks', this)">المهام</button>
+    <button class="nav-btn" onclick="switchTab('finance', this)">المالية</button>
+    <button class="nav-btn" onclick="switchTab('notes', this)">المفكرة</button>
+    <button class="nav-btn" onclick="switchTab('hijri', this)">الهجري</button>
+    <button class="nav-btn" onclick="switchTab('knowledge', this)">العلم والخبر</button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "dailypulse_v2_data";
+const defaultData = {
+      tasks: [
+        { id: 1, time: "08:00", title: "مراجعة جدول اليوم وأولويات العمل", done: false },
+        { id: 2, time: "10:00", title: "تنظيم المصروفات اليومية", done: false }
+      ],
+      water: 0,
+      waterGoal: 8,
+      finance: [],
+      notes: [],
+      news: [
+        { id: 1, text: "مرحباً بك في تحديث تطبيق «نبض اليوم» المنظم مع المفكرة والجدول والتقويم الهجري." }
+      ],
+      factIdx: 0
+    };
+
+    const facts = [
+      "شرب الماء بانتظام يساعد على تحسين التركيز الذهني وتنظيم حرارة الجسم ودعم الدورة الدموية.",
+      "تقسيم المهام الكبيرة إلى خطوات صغيرة محددة بوقت يزيد احتمالية إنجازها دون تأجيل.",
+      "تسجيل المصروفات اليومية فور حدوثها يمنحك رؤية أوضح للادخار وتجنب الهدر المالي."
+    ];
+
+    const tips = [
+      "ابدأ يومك بأهم مهمة واحدة قبل الانشغال بالتفاصيل الجانبية.",
+      "كوب ماء في الصباح ونظرة سريعة على جدولك يصنعان فرقاً واضحاً في طاقتك.",
+      "التنظيم البسيط اليومي أفضل من خطة معقدة لا تُنفّذ."
+    ];
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultData);
+        return { ...structuredClone(defaultData), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(defaultData);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    function switchTab(tab, btn) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.getElementById("panel-" + tab).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+
+    function showMorningTip() {
+      const tip = tips[Math.floor(Math.random() * tips.length)];
+      alert("إشراقة الصباح:\n" + tip);
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("clock").textContent = now.toLocaleTimeString("en-US", { hour12: true });
+      const gStr = now.toLocaleDateString("ar-EG", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+      document.getElementById("gregDate").textContent = gStr;
+
+      let hStr = "";
+      try {
+        hStr = new Intl.DateTimeFormat("ar-SA-u-ca-islamic", {
+          weekday: "long", year: "numeric", month: "long", day: "numeric"
+        }).format(now);
+      } catch {
+        hStr = "التقويم الهجري";
+      }
+      document.getElementById("hijriDate").textContent = hStr;
+      document.getElementById("hijriCardDetail").innerHTML =
+        `<strong>التاريخ الهجري:</strong> ${hStr}<br><strong>التاريخ الميلادي:</strong> ${gStr}`;
+    }
+
+    function addTask() {
+      const inp = document.getElementById("taskInput");
+      const tm = document.getElementById("taskTime");
+      const title = inp.value.trim();
+      if (!title) return;
+      state.tasks.unshift({ id: Date.now(), time: tm.value || "09:00", title, done: false });
+      inp.value = "";
+      saveState();
+    }
+
+    function toggleTask(id) {
+      const t = state.tasks.find(x => x.id === id);
+      if (t) t.done = !t.done;
+      saveState();
+    }
+
+    function deleteTask(id) {
+      state.tasks = state.tasks.filter(x => x.id !== id);
+      saveState();
+    }
+
+    function changeWater(delta) {
+      state.water = Math.max(0, Math.min(20, state.water + delta));
+      saveState();
+    }
+
+    function resetWater() {
+      state.water = 0;
+      saveState();
+    }
+
+    function addFinance() {
+      const desc = document.getElementById("finDesc").value.trim();
+      const amt = parseFloat(document.getElementById("finAmount").value);
+      const type = document.getElementById("finType").value;
+      if (!desc || isNaN(amt) || amt <= 0) return;
+      const time = new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+      state.finance.unshift({ id: Date.now(), desc, amount: amt, type, time });
+      document.getElementById("finDesc").value = "";
+      document.getElementById("finAmount").value = "";
+      saveState();
+    }
+
+    function deleteFinance(id) {
+      state.finance = state.finance.filter(x => x.id !== id);
+      saveState();
+    }
+
+    function saveNote() {
+      const ta = document.getElementById("noteInput");
+      const text = ta.value.trim();
+      const msg = document.getElementById("noteMsg");
+      if (!text) {
+        msg.style.color = "#f87171";
+        msg.textContent = "اكتب ملاحظة أولاً قبل الحفظ.";
+        return;
+      }
+      const dateStr = new Date().toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" });
+      state.notes.unshift({ id: Date.now(), text, date: dateStr });
+      ta.value = "";
+      saveState();
+      msg.style.color = "#34d399";
+      msg.textContent = "تم حفظ الملاحظة بنجاح.";
+      setTimeout(() => { msg.textContent = ""; }, 2500);
+    }
+
+    function deleteNote(id) {
+      state.notes = state.notes.filter(x => x.id !== id);
+      saveState();
+    }
+
+    function nextFact() {
+      state.factIdx = (state.factIdx + 1) % facts.length;
+      saveState();
+function addNews() {
+      const inp = document.getElementById("newsInput");
+      const text = inp.value.trim();
+      if (!text) return;
+      state.news.unshift({ id: Date.now(), text });
+      inp.value = "";
+      saveState();
+    }
+
+    function deleteNews(id) {
+      state.news = state.news.filter(x => x.id !== id);
+      saveState();
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function renderAll() {
+      const doneCount = state.tasks.filter(t => t.done).length;
+      const totalTasks = state.tasks.length;
+      const pct = totalTasks ? Math.round((doneCount / totalTasks) * 100) : 0;
+
+      document.getElementById("statTasks").textContent = `${doneCount}/${totalTasks}`;
+      document.getElementById("taskPercent").textContent = `${pct}%`;
+
+      document.getElementById("tasksList").innerHTML = totalTasks
+        ? state.tasks.map(t => `
+          <div class="list-item">
+            <div class="task-left">
+              <input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTask(${t.id})" />
+              <span style="color:#7dd3fc;font-size:0.84rem;min-width:46px;">${escapeHtml(t.time)}</span>
+              <span class="${t.done ? "done-text" : ""}">${escapeHtml(t.title)}</span>
+            </div>
+            <button class="btn-del" onclick="deleteTask(${t.id})">حذف</button>
+          </div>
+        `).join("")
+        : `<div class="info-box">لا توجد مهام مضافة اليوم بعد.</div>`;
+
+      document.getElementById("statWater").textContent = `${state.water}/${state.waterGoal}`;
+      document.getElementById("waterStatus").textContent = `${state.water} من ${state.waterGoal} أكواب`;
+      const wPct = Math.min(100, Math.round((state.water / state.waterGoal) * 100));
+      document.getElementById("waterBar").style.width = wPct + "%";
+
+      let inc = 0, exp = 0;
+      for (const item of state.finance) {
+        if (item.type === "income") inc += item.amount;
+        else exp += item.amount;
+      }
+      const net = inc - exp;
+      document.getElementById("totalInc").textContent = inc.toLocaleString();
+      document.getElementById("totalExp").textContent = exp.toLocaleString();
+      document.getElementById("totalBal").textContent = net.toLocaleString();
+      document.getElementById("statNet").textContent = net.toLocaleString();
+
+      document.getElementById("finTableBody").innerHTML = state.finance.length
+        ? state.finance.map(item => `
+          <tr>
+            <td>${escapeHtml(item.desc)}</td>
+            <td class="${item.type === "income" ? "inc" : "exp"}">${item.type === "income" ? "دخل" : "مصروف"}</td>
+            <td>${item.amount.toLocaleString()}</td>
+            <td>${escapeHtml(item.time)}</td>
+            <td><button class="btn-del" onclick="deleteFinance(${item.id})">حذف</button></td>
+          </tr>
+        `).join("")
+        : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">لا توجد عمليات مسجلة بعد.</td></tr>`;
+
+      document.getElementById("notesList").innerHTML = state.notes.length
+        ? state.notes.map(n => `
+          <div class="note-card">
+            <div style="white-space:pre-wrap;line-height:1.55;">${escapeHtml(n.text)}</div>
+            <div class="note-meta">
+              <span>${escapeHtml(n.date)}</span>
+              <button class="btn-del" onclick="deleteNote(${n.id})">حذف</button>
+            </div>
+          </div>
+        `).join("")
+        : `<div class="info-box">لا توجد ملاحظات محفوظة حتى الآن.</div>`;
+
+      document.getElementById("scienceBox").textContent = facts[state.factIdx % facts.length];
+      document.getElementById("newsList").innerHTML = state.news.length
+        ? state.news.map(nw => `
+          <div class="list-item">
+            <span>${escapeHtml(nw.text)}</span>
+            <button class="btn-del" onclick="deleteNews(${nw.id})">حذف</button>
+          </div>
+        `).join("")
+        : `<div class="info-box">لا توجد أخبار أو تنبيهات مضافة.</div>`;
     }
 
     updateClock();
     setInterval(updateClock, 1000);
-    loadState();
+    renderAll();
   </script>
 </body>
 </html>
