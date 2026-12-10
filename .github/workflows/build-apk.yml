@@ -47,7 +47,7 @@ jobs:
           }
           PKG
 
-      - name: Install, add Android, apply Quran icon, name, packageId, version, and signing
+      - name: Install, add Android, apply new crescent icon, name, packageId, version, and signing
         env:
           APP_NAME: ${{ github.event.inputs.app_name || 'القرآن الكريم' }}
           APP_ID: ${{ github.event.inputs.app_id || 'com.skyfalcon.quran' }}
@@ -174,37 +174,45 @@ jobs:
             }
           }
 
+          // New icon: Deep emerald dome + glowing gold crescent & star
           const W = 192, H = 192;
           const raw = Buffer.alloc((W * 4 + 1) * H);
           for (let y = 0; y < H; y++) {
             raw[y * (W * 4 + 1)] = 0;
             for (let x = 0; x < W; x++) {
-              const t = (x + y) / (W + H);
-              let r = Math.round(6 * (1 - t) + 16 * t);
-              let g = Math.round(78 * (1 - t) + 110 * t);
-              let b = Math.round(59 * (1 - t) + 82 * t);
+              const dx = x - 96, dy = y - 96;
+              const rDist = Math.sqrt(dx * dx + dy * dy);
+              const t = Math.max(0, Math.min(1, y / H));
+
+              let r = Math.round(4 * (1 - t) + 12 * t);
+              let g = Math.round(58 * (1 - t) + 92 * t);
+              let b = Math.round(44 * (1 - t) + 70 * t);
               let a = 255;
 
-              const dx = x - 96, dy = y - 96;
-              const dist = Math.sqrt(dx * dx + dy * dy);
-              if (dist >= 68 && dist <= 73) {
-                r = 250; g = 204; b = 21;
+              // Outer gold ring border
+              if (rDist >= 78 && rDist <= 83) {
+                r = 245; g = 196; b = 65;
               }
-              if (Math.abs(dx) <= 44 && Math.abs(dy) <= 34) {
-                r = 254; g = 252; b = 232;
-                if (Math.abs(dx) <= 2 && Math.abs(dy) <= 30) {
-                  r = 202; g = 138; b = 4;
-                }
-                if (Math.abs(dy + 12) <= 2 && Math.abs(dx) >= 8 && Math.abs(dx) <= 34) {
-                  r = 16; g = 185; b = 129;
-                }
-                if (Math.abs(dy) <= 2 && Math.abs(dx) >= 8 && Math.abs(dx) <= 34) {
-                  r = 16; g = 185; b = 129;
-                }
-                if (Math.abs(dy - 12) <= 2 && Math.abs(dx) >= 8 && Math.abs(dx) <= 28) {
-                  r = 16; g = 185; b = 129;
-                }
+
+              // Gold crescent (circle at (-8, -4) radius 42 minus circle at (10, -10) radius 36)
+              const c1 = Math.sqrt((dx + 8) ** 2 + (dy + 4) ** 2);
+              const c2 = Math.sqrt((dx - 10) ** 2 + (dy + 10) ** 2);
+              if (c1 <= 42 && c2 >= 35) {
+                r = 253; g = 214; b = 92;
               }
+
+              // Small 4-point star at (28, -22)
+              const sx = Math.abs(dx - 28), sy = Math.abs(dy + 22);
+              if ((sx + sy <= 11 && (sx <= 3 || sy <= 3))) {
+                r = 254; g = 240; b = 138;
+              }
+
+              // Subtle golden arch arc below
+              const archDist = Math.sqrt(dx * dx + (dy - 48) ** 2);
+              if (dy >= 16 && archDist >= 36 && archDist <= 40) {
+                r = 212; g = 175; b = 55;
+              }
+
               const idx = y * (W * 4 + 1) + 1 + x * 4;
               raw[idx] = r; raw[idx + 1] = g; raw[idx + 2] = b; raw[idx + 3] = a;
             }
