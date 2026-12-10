@@ -3,292 +3,417 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مفكرتي الأنيقة</title>
+  <title>القرآن الكريم</title>
   <style>
     :root {
-      --bg1: #0f172a;
-      --bg2: #1e293b;
-      --card: rgba(30, 41, 59, 0.85);
-      --border: rgba(148, 163, 184, 0.22);
+      --bg-top: #07261e;
+      --bg-bot: #0d3b2e;
+      --card: rgba(12, 48, 37, 0.9);
+      --border: rgba(250, 204, 21, 0.22);
       --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --green: #22c55e;
-      --danger: #ef4444;
+      --muted: #a7f3d0;
+      --gold: #facc15;
+      --emerald: #10b981;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body.theme-mushaf {
+      --bg-top: #f7f1e1;
+      --bg-bot: #efe5cc;
+      --card: rgba(255, 251, 240, 0.96);
+      --border: rgba(146, 102, 24, 0.25);
+      --text: #1f2937;
+      --muted: #6b5b3e;
+      --gold: #92400e;
+      --emerald: #047857;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Amiri", "Traditional Arabic", system-ui, -apple-system, sans-serif; }
     body {
       min-height: 100vh;
-      background: linear-gradient(155deg, var(--bg1), var(--bg2) 60%, #172554);
+      background: linear-gradient(165deg, var(--bg-top), var(--bg-bot));
       color: var(--text);
-      padding: 18px 14px 48px;
+      padding: 16px 14px 48px;
+      transition: background 0.25s, color 0.25s;
     }
-    .app { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
-    .header {
+    .app { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 20px;
-      padding: 18px;
+      padding: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.14);
+    }
+    .top-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
     }
-    .title { font-size: 1.4rem; font-weight: 800; }
-    .subtitle { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
-    .badge {
-      background: rgba(56, 189, 248, 0.16);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      color: #bae6fd;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.84rem;
+    .app-title { font-size: 1.55rem; font-weight: 800; color: var(--gold); }
+    .app-sub { font-size: 0.9rem; color: var(--muted); }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      background: var(--emerald);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 0.92rem;
       font-weight: 700;
+      cursor: pointer;
     }
-    .card {
-      background: var(--card);
+    .btn-gold {
+      background: rgba(250, 204, 21, 0.18);
+      color: var(--gold);
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 16px;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
     }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-    input, select, textarea {
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(148, 163, 184, 0.25);
+    .last-read {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 14px;
+      background: rgba(250, 204, 21, 0.1);
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.92rem;
+    }
+    .search-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    input, select {
+      background: rgba(0, 0, 0, 0.18);
       color: var(--text);
-      border-radius: 13px;
-      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
       font-size: 0.95rem;
       outline: none;
     }
-    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
-    .flex-1 { flex: 1; min-width: 150px; }
-    textarea { width: 100%; min-height: 120px; resize: vertical; line-height: 1.65; }
-    .btn {
-      background: var(--accent);
-      color: #082f49;
-      border: none;
-      border-radius: 13px;
-      padding: 11px 18px;
-      font-weight: 800;
-      cursor: pointer;
+    body.theme-mushaf input, body.theme-mushaf select {
+      background: rgba(255, 255, 255, 0.8);
     }
-    .btn-save { background: var(--green); color: #052e16; }
-    .btn-ghost {
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--text);
+    .flex-1 { flex: 1; min-width: 160px; }
+    .surah-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+    .surah-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.05);
       border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 6px 11px;
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+    body.theme-mushaf .surah-item { background: rgba(255, 255, 255, 0.72); }
+    .surah-item:hover { transform: translateY(-2px); }
+    .surah-num {
+      width: 34px; height: 34px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(250, 204, 21, 0.16); color: var(--gold);
+      font-weight: 800; font-size: 0.9rem;
+    }
+    .surah-name { font-size: 1.15rem; font-weight: 800; }
+    .surah-meta { font-size: 0.8rem; color: var(--muted); }
+    .reader-view { display: none; }
+    .reader-view.active { display: block; }
+    .index-view.hidden { display: none; }
+    .reader-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 8px; margin-bottom: 14px;
+      padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .bismillah {
+      text-align: center;
+      font-size: 1.5rem;
+      color: var(--gold);
+      margin: 10px 0 18px;
+      font-weight: 700;
+    }
+    .quran-text {
+      line-height: 2.35;
+      text-align: justify;
+      font-size: 1.55rem;
+    }
+    .ayah-span { display: inline; }
+    .ayah-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 28px;
+      padding: 0 6px;
+      margin: 0 4px;
+      border-radius: 50%;
+      border: 1px solid var(--gold);
+      color: var(--gold);
       font-size: 0.82rem;
+      font-weight: 700;
       cursor: pointer;
     }
-    .btn-del {
-      background: rgba(239, 68, 68, 0.16);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      border-radius: 11px;
-      padding: 6px 11px;
-      font-size: 0.82rem;
-      cursor: pointer;
+    .ayah-mark.bookmarked {
+      background: var(--gold);
+      color: #111827;
     }
-    .notes-grid { display: flex; flex-direction: column; gap: 11px; }
-    .note-item {
-      background: rgba(15, 23, 42, 0.68);
-      border: 1px solid var(--border);
-      border-right-width: 5px;
-      border-radius: 16px;
-      padding: 14px;
-    }
-    .note-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
-    .note-title { font-weight: 800; font-size: 1.02rem; }
-    .note-cat { font-size: 0.76rem; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,0.08); color: #e2e8f0; }
-    .note-body { white-space: pre-wrap; line-height: 1.65; color: #e2e8f0; font-size: 0.94rem; margin: 6px 0 10px; }
-    .note-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.78rem; color: var(--muted); }
-    .actions { display: flex; gap: 6px; }
-    .empty { text-align: center; color: var(--muted); padding: 24px 10px; font-size: 0.92rem; }
-    .toast { font-size: 0.85rem; color: #4ade80; min-height: 20px; }
+    .status-note { font-size: 0.88rem; color: var(--muted); margin-bottom: 10px; }
+    .nav-footer { display: flex; justify-content: space-between; gap: 10px; margin-top: 20px; }
   </style>
 </head>
 <body>
   <div class="app">
-    <div class="header">
-      <div>
-        <div class="title">مفكرتي</div>
-        <div class="subtitle">كل ملاحظة تُحفظ مستقلة وتبقى محفوظة تلقائياً</div>
-      </div>
-      <div class="badge" id="notesCount">0 ملاحظة</div>
-    </div>
-
     <div class="card">
-      <div class="row">
-        <input type="text" id="noteTitle" class="flex-1" placeholder="عنوان الملاحظة (اختياري)..." />
-        <select id="noteCategory">
-          <option value="عامة" data-color="#38bdf8">عامة</option>
-          <option value="أفكار" data-color="#a855f7">أفكار</option>
-          <option value="مهم" data-color="#f59e0b">مهم</option>
-          <option value="شخصي" data-color="#22c55e">شخصي</option>
-        </select>
-      </div>
-      <textarea id="noteContent" placeholder="اكتب هنا أي شيء تريد حفظه لوحده... ثم اضغط حفظ"></textarea>
-      <div class="row" style="margin-top:10px;margin-bottom:0;justify-content:space-between;align-items:center;">
-        <span class="toast" id="toastMsg"></span>
-        <div class="actions">
-          <button class="btn-ghost" id="cancelEditBtn" style="display:none;" onclick="cancelEdit()">إلغاء التعديل</button>
-          <button class="btn btn-save" id="saveBtn" onclick="saveNote()">حفظ ملاحظة جديدة</button>
+      <div class="top-header">
+        <div>
+          <div class="app-title">القرآن الكريم</div>
+          <div class="app-sub">مصحف القراءة والبحث وحفظ العلامة</div>
+        </div>
+        <div class="controls">
+          <button class="btn-gold" onclick="toggleTheme()">تغيير المظهر</button>
+          <button class="btn-gold" onclick="changeFontSize(-0.15)">خط -</button>
+          <button class="btn-gold" onclick="changeFontSize(0.15)">خط +</button>
         </div>
       </div>
+      <div class="last-read" id="lastReadBox">
+        <span id="lastReadText">آخر قراءة: لم يتم التحديد بعد</span>
+        <button class="btn" id="resumeBtn" style="display:none;" onclick="resumeLastRead()">متابعة القراءة</button>
+      </div>
     </div>
 
-    <div class="card">
-      <div class="row" style="margin-bottom:12px;">
-        <input type="text" id="searchInput" class="flex-1" placeholder="ابحث في ملاحظاتك..." oninput="renderNotes()" />
-        <select id="filterCategory" onchange="renderNotes()">
-          <option value="الكل">كل التصنيفات</option>
-          <option value="عامة">عامة</option>
-          <option value="أفكار">أفكار</option>
-          <option value="مهم">مهم</option>
-          <option value="شخصي">شخصي</option>
+    <div class="card index-view" id="indexView">
+      <div class="search-row">
+        <input type="text" id="surahSearch" class="flex-1" placeholder="ابحث عن سورة برقمها أو اسمها..." oninput="renderSurahList()" />
+        <select id="revelationFilter" onchange="renderSurahList()">
+          <option value="all">جميع السور (114)</option>
+          <option value="Meccan">مكية</option>
+          <option value="Medinan">مدنية</option>
         </select>
       </div>
-      <div class="notes-grid" id="notesList"></div>
+      <div class="surah-list" id="surahList"></div>
+    </div>
+
+    <div class="card reader-view" id="readerView">
+      <div class="reader-bar">
+        <button class="btn-gold" onclick="backToIndex()">← فهرس السور</button>
+        <div>
+          <strong id="readerTitle" style="font-size:1.25rem;color:var(--gold);"></strong>
+          <div id="readerSub" class="surah-meta"></div>
+        </div>
+        <button class="btn-gold" onclick="bookmarkCurrentSurah()">حفظ علامة السورة</button>
+      </div>
+      <div class="status-note" id="readerStatus">اضغط على رقم أي آية لحفظها كآخر قراءة أو علامة.</div>
+      <div class="bismillah" id="bismillahBox">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+      <div class="quran-text" id="quranText"></div>
+      <div class="nav-footer">
+        <button class="btn-gold" id="prevSurahBtn" onclick="stepSurah(-1)">السورة السابقة</button>
+        <button class="btn" id="nextSurahBtn" onclick="stepSurah(1)">السورة التالية</button>
+      </div>
     </div>
   </div>
-
   <script>
-    const STORAGE_KEY = "my_clean_notebook_v1";
-    const colorMap = { "عامة": "#38bdf8", "أفكار": "#a855f7", "مهم": "#f59e0b", "شخصي": "#22c55e" };
-    let notes = loadNotes();
-    let editingId = null;
+    const SURAHS = [
+      [1,"الفاتحة","Meccan",7],[2,"البقرة","Medinan",286],[3,"آل عمران","Medinan",200],[4,"النساء","Medinan",176],
+      [5,"المائدة","Medinan",120],[6,"الأنعام","Meccan",165],[7,"الأعراف","Meccan",206],[8,"الأنفال","Medinan",75],
+      [9,"التوبة","Medinan",129],[10,"يونس","Meccan",109],[11,"هود","Meccan",123],[12,"يوسف","Meccan",111],
+      [13,"الرعد","Medinan",43],[14,"إبراهيم","Meccan",52],[15,"الحجر","Meccan",99],[16,"النحل","Meccan",128],
+      [17,"الإسراء","Meccan",111],[18,"الكهف","Meccan",110],[19,"مريم","Meccan",98],[20,"طه","Meccan",135],
+      [21,"الأنبياء","Meccan",112],[22,"الحج","Medinan",78],[23,"المؤمنون","Meccan",118],[24,"النور","Medinan",64],
+      [25,"الفرقان","Meccan",77],[26,"الشعراء","Meccan",227],[27,"النمل","Meccan",93],[28,"القصص","Meccan",88],
+      [29,"العنكبوت","Meccan",69],[30,"الروم","Meccan",60],[31,"لقمان","Meccan",34],[32,"السجدة","Meccan",30],
+      [33,"الأحزاب","Medinan",73],[34,"سبأ","Meccan",54],[35,"فاطر","Meccan",45],[36,"يس","Meccan",83],
+      [37,"الصافات","Meccan",182],[38,"ص","Meccan",88],[39,"الزمر","Meccan",75],[40,"غافر","Meccan",85],
+      [41,"فصلت","Meccan",54],[42,"الشورى","Meccan",53],[43,"الزخرف","Meccan",89],[44,"الدخان","Meccan",59],
+      [45,"الجاثية","Meccan",37],[46,"الأحقاف","Meccan",35],[47,"محمد","Medinan",38],[48,"الفتح","Medinan",29],
+      [49,"الحجرات","Medinan",18],[50,"ق","Meccan",45],[51,"الذاريات","Meccan",60],[52,"الطور","Meccan",49],
+      [53,"النجم","Meccan",62],[54,"القمر","Meccan",55],[55,"الرحمن","Medinan",78],[56,"الواقعة","Meccan",96],
+      [57,"الحديد","Medinan",29],[58,"المجادلة","Medinan",22],[59,"الحشر","Medinan",24],[60,"الممتحنة","Medinan",13],
+      [61,"الصف","Medinan",14],[62,"الجمعة","Medinan",11],[63,"المنافقون","Medinan",11],[64,"التغابن","Medinan",18],
+      [65,"الطلاق","Medinan",12],[66,"التحريم","Medinan",12],[67,"الملك","Meccan",30],[68,"القلم","Meccan",52],
+      [69,"الحاقة","Meccan",52],[70,"المعارج","Meccan",44],[71,"نوح","Meccan",28],[72,"الجن","Meccan",28],
+      [73,"المزمل","Meccan",20],[74,"المدثر","Meccan",56],[75,"القيامة","Meccan",40],[76,"الإنسان","Medinan",31],
+      [77,"المرسلات","Meccan",50],[78,"النبأ","Meccan",40],[79,"النازعات","Meccan",46],[80,"عبس","Meccan",42],
+      [81,"التكوير","Meccan",29],[82,"الإنفطار","Meccan",19],[83,"المطففين","Meccan",36],[84,"الإنشقاق","Meccan",25],
+      [85,"البروج","Meccan",22],[86,"الطارق","Meccan",17],[87,"الأعلى","Meccan",19],[88,"الغاشية","Meccan",26],
+      [89,"الفجر","Meccan",30],[90,"البلد","Meccan",20],[91,"الشمس","Meccan",15],[92,"الليل","Meccan",21],
+      [93,"الضحى","Meccan",11],[94,"الشرح","Meccan",8],[95,"التين","Meccan",8],[96,"العلق","Meccan",19],
+      [97,"القدر","Meccan",5],[98,"البينة","Medinan",8],[99,"الزلزلة","Meccan",8],[100,"العاديات","Meccan",11],
+      [101,"القارعة","Meccan",11],[102,"التكاثر","Meccan",8],[103,"العصر","Meccan",3],[104,"الهمزة","Meccan",9],
+      [105,"الفيل","Meccan",5],[106,"قريش","Meccan",4],[107,"الماعون","Meccan",7],[108,"الكوثر","Meccan",3],
+      [109,"الكافرون","Meccan",6],[110,"النصر","Medinan",3],[111,"المسد","Meccan",5],[112,"الإخلاص","Meccan",4],
+      [113,"الفلق","Meccan",5],[114,"الناس","Meccan",6]
+    ];
 
-    function loadNotes() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : [];
-      } catch {
-        return [];
-      }
+    const STORE_KEY = "quran_karim_state_v1";
+    const CACHE_PREFIX = "quran_surah_cache_";
+
+    let appState = {
+      theme: "emerald",
+      fontSize: 1.55,
+      lastRead: null,
+      bookmark: null,
+      currentSurah: 1
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+      if (saved) appState = { ...appState, ...saved };
+    } catch {}
+
+    function saveAppState() {
+      localStorage.setItem(STORE_KEY, JSON.stringify(appState));
+      updateLastReadUI();
     }
 
-    function persistNotes() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
-      renderNotes();
+    function applyVisuals() {
+      document.body.classList.toggle("theme-mushaf", appState.theme === "mushaf");
+      document.getElementById("quranText").style.fontSize = appState.fontSize + "rem";
     }
 
-    function showToast(msg) {
-      const el = document.getElementById("toastMsg");
-      el.textContent = msg;
-      setTimeout(() => { if (el.textContent === msg) el.textContent = ""; }, 2200);
+    function toggleTheme() {
+      appState.theme = appState.theme === "mushaf" ? "emerald" : "mushaf";
+      saveAppState();
+      applyVisuals();
     }
 
-    function saveNote() {
-      const titleEl = document.getElementById("noteTitle");
-      const catEl = document.getElementById("noteCategory");
-      const contentEl = document.getElementById("noteContent");
-      const content = contentEl.value.trim();
-      const title = titleEl.value.trim() || "ملاحظة بدون عنوان";
-      const category = catEl.value;
+    function changeFontSize(delta) {
+      appState.fontSize = Math.max(1.1, Math.min(2.4, Number((appState.fontSize + delta).toFixed(2))));
+      saveAppState();
+      applyVisuals();
+    }
 
-      if (!content) {
-        showToast("اكتب محتوى الملاحظة أولاً");
-        return;
-      }
-
-      const nowStr = new Date().toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" });
-
-      if (editingId !== null) {
-        notes = notes.map(n => n.id === editingId ? { ...n, title, category, content, updatedAt: nowStr } : n);
-        editingId = null;
-        document.getElementById("saveBtn").textContent = "حفظ ملاحظة جديدة";
-        document.getElementById("cancelEditBtn").style.display = "none";
-        showToast("تم تحديث الملاحظة");
+    function updateLastReadUI() {
+      const txtEl = document.getElementById("lastReadText");
+      const btnEl = document.getElementById("resumeBtn");
+      if (appState.lastRead) {
+        const s = SURAHS.find(x => x[0] === appState.lastRead.surah) || SURAHS[0];
+        txtEl.textContent = `آخر قراءة: سورة ${s[1]} — آية ${appState.lastRead.ayah}`;
+        btnEl.style.display = "inline-block";
+      } else if (appState.bookmark) {
+        const s = SURAHS.find(x => x[0] === appState.bookmark.surah) || SURAHS[0];
+        txtEl.textContent = `العلامة المحفوظة: سورة ${s[1]} — آية ${appState.bookmark.ayah}`;
+        btnEl.style.display = "inline-block";
       } else {
-        notes.unshift({
-          id: Date.now(),
-          title,
-          category,
-          content,
-          createdAt: nowStr
-        });
-        showToast("تم حفظ الملاحظة مستقلة");
+        txtEl.textContent = "آخر قراءة: اختر أي سورة أو آية لحفظ مكانك تلقائياً";
+        btnEl.style.display = "none";
       }
-
-      titleEl.value = "";
-      contentEl.value = "";
-      persistNotes();
     }
 
-    function startEdit(id) {
-      const target = notes.find(n => n.id === id);
-      if (!target) return;
-      editingId = id;
-      document.getElementById("noteTitle").value = target.title === "ملاحظة بدون عنوان" ? "" : target.title;
-      document.getElementById("noteCategory").value = target.category || "عامة";
-      document.getElementById("noteContent").value = target.content;
-      document.getElementById("saveBtn").textContent = "حفظ التعديل";
-      document.getElementById("cancelEditBtn").style.display = "inline-block";
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    function resumeLastRead() {
+      const target = appState.lastRead || appState.bookmark;
+      if (target) openSurah(target.surah, target.ayah);
     }
 
-    function cancelEdit() {
-      editingId = null;
-      document.getElementById("noteTitle").value = "";
-      document.getElementById("noteContent").value = "";
-      document.getElementById("saveBtn").textContent = "حفظ ملاحظة جديدة";
-      document.getElementById("cancelEditBtn").style.display = "none";
-    }
+    function renderSurahList() {
+      const q = document.getElementById("surahSearch").value.trim();
+      const rev = document.getElementById("revelationFilter").value;
+      const listEl = document.getElementById("surahList");
 
-    function deleteNote(id) {
-      if (editingId === id) cancelEdit();
-      notes = notes.filter(n => n.id !== id);
-      persistNotes();
-      showToast("تم حذف الملاحظة");
-    }
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-    }
-
-    function renderNotes() {
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const cat = document.getElementById("filterCategory").value;
-      document.getElementById("notesCount").textContent = `${notes.length} ملاحظة`;
-
-      const filtered = notes.filter(n => {
-        const matchCat = cat === "الكل" || n.category === cat;
-        const matchQ = !q || n.title.toLowerCase().includes(q) || n.content.toLowerCase().includes(q);
-        return matchCat && matchQ;
+      const matches = SURAHS.filter(([num, name, type]) => {
+        const matchType = rev === "all" || type === rev;
+        const matchQuery = !q || String(num) === q || name.includes(q);
+        return matchType && matchQuery;
       });
 
-      const listEl = document.getElementById("notesList");
-      if (!filtered.length) {
-        listEl.innerHTML = `<div class="empty">لا توجد ملاحظات مطابقة حالياً. أضف أول ملاحظة لك بالأعلى.</div>`;
-        return;
-      }
-
-      listEl.innerHTML = filtered.map(n => {
-        const borderColor = colorMap[n.category] || "#38bdf8";
-        return `
-          <div class="note-item" style="border-right-color:${borderColor};">
-            <div class="note-head">
-              <span class="note-title">${escapeHtml(n.title)}</span>
-              <span class="note-cat">${escapeHtml(n.category || "عامة")}</span>
-            </div>
-            <div class="note-body">${escapeHtml(n.content)}</div>
-            <div class="note-foot">
-              <span>${escapeHtml(n.updatedAt ? "معدّل: " + n.updatedAt : n.createdAt)}</span>
-              <div class="actions">
-                <button class="btn-ghost" onclick="startEdit(${n.id})">تعديل</button>
-                <button class="btn-del" onclick="deleteNote(${n.id})">حذف</button>
-              </div>
+      listEl.innerHTML = matches.map(([num, name, type, count]) => `
+        <div class="surah-item" onclick="openSurah(${num}, 1)">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="surah-num">${num}</div>
+            <div>
+              <div class="surah-name">${name}</div>
+              <div class="surah-meta">${type === "Meccan" ? "مكية" : "مدنية"} • ${count} آية</div>
             </div>
           </div>
-        `;
-      }).join("");
+          <span class="surah-meta">قراءة ←</span>
+        </div>
+      `).join("");
     }
 
-    renderNotes();
+    function backToIndex() {
+      document.getElementById("readerView").classList.remove("active");
+      document.getElementById("indexView").classList.remove("hidden");
+    }
+
+    async function fetchSurahAyahs(num, count) {
+      const cacheKey = CACHE_PREFIX + num;
+      try {
+        const cached = localStorage.getItem(cacheKey);
+        if (cached) return JSON.parse(cached);
+      } catch {}
+
+      try {
+        const res = await fetch(`https://api.alquran.cloud/v1/surah/${num}/quran-uthmani`);
+        const data = await res.json();
+        if (data && data.code === 200 && data.data && Array.isArray(data.data.ayahs)) {
+          const ayahs = data.data.ayahs.map(a => ({
+            numberInSurah: a.numberInSurah,
+            text: a.text
+          }));
+          try { localStorage.setItem(cacheKey, JSON.stringify(ayahs)); } catch {}
+          return ayahs;
+        }
+      } catch {}
+
+      return Array.from({ length: count }, (_, idx) => ({
+        numberInSurah: idx + 1,
+        text: `الآية رقم (${idx + 1}) — فعّل الإنترنت لمرة واحدة لتحميل نص الآيات الكامل وحفظه تلقائياً على جهازك.`
+      }));
+    }
+
+    async function openSurah(num, highlightAyah = 1) {
+      const info = SURAHS.find(x => x[0] === num) || SURAHS[0];
+      appState.currentSurah = info[0];
+      document.getElementById("indexView").classList.add("hidden");
+      document.getElementById("readerView").classList.add("active");
+      document.getElementById("readerTitle").textContent = `سورة ${info[1]}`;
+      document.getElementById("readerSub").textContent = `${info[2] === "Meccan" ? "مكية" : "مدنية"} • ${info[3]} آية`;
+      document.getElementById("bismillahBox").style.display = (info[0] === 1 || info[0] === 9) ? "none" : "block";
+      document.getElementById("prevSurahBtn").disabled = info[0] <= 1;
+      document.getElementById("nextSurahBtn").disabled = info[0] >= 114;
+      document.getElementById("quranText").innerHTML = "جاري تحميل السورة...";
+
+      const ayahs = await fetchSurahAyahs(info[0], info[3]);
+      const bm = appState.bookmark;
+
+      document.getElementById("quranText").innerHTML = ayahs.map(a => {
+        const isMarked = bm && bm.surah === info[0] && bm.ayah === a.numberInSurah;
+        const cleanText = info[0] !== 1 && a.numberInSurah === 1
+          ? a.text.replace(/^بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\s*/u, "")
+          : a.text;
+        return `<span class="ayah-span" id="ayah-${a.numberInSurah}">${cleanText}<button class="ayah-mark ${isMarked ? "bookmarked" : ""}" onclick="setAyahBookmark(${info[0]}, ${a.numberInSurah})" title="حفظ علامة">${a.numberInSurah}</button></span> `;
+      }).join("");
+
+      appState.lastRead = { surah: info[0], ayah: highlightAyah };
+      saveAppState();
+
+      const targetEl = document.getElementById("ayah-" + highlightAyah);
+      if (targetEl) targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function setAyahBookmark(surah, ayah) {
+      appState.bookmark = { surah, ayah };
+      appState.lastRead = { surah, ayah };
+      saveAppState();
+      document.getElementById("readerStatus").textContent = `تم حفظ العلامة عند الآية ${ayah} في سورة ${SURAHS[surah - 1][1]}.`;
+      openSurah(surah, ayah);
+    }
+
+    function bookmarkCurrentSurah() {
+      const curAyah = (appState.lastRead && appState.lastRead.surah === appState.currentSurah) ? appState.lastRead.ayah : 1;
+      setAyahBookmark(appState.currentSurah, curAyah);
+    }
+
+    function stepSurah(delta) {
+      const next = appState.currentSurah + delta;
+      if (next >= 1 && next <= 114) openSurah(next, 1);
+    }
+
+    applyVisuals();
+    updateLastReadUI();
+    renderSurahList();
   </script>
 </body>
 </html>

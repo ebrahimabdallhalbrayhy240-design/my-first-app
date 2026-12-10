@@ -9,11 +9,11 @@ on:
       app_name:
         description: 'اسم التطبيق على الهاتف'
         required: false
-        default: 'مفكرتي'
+        default: 'القرآن الكريم'
       app_id:
-        description: 'معرف الحزمة الفريد (مثال: com.skyfalcon.mynotes)'
+        description: 'معرف الحزمة الفريد'
         required: false
-        default: 'com.skyfalcon.mynotes'
+        default: 'com.skyfalcon.quran'
 
 jobs:
   build:
@@ -36,7 +36,7 @@ jobs:
           cp index.html www/index.html
           cat << 'PKG' > package.json
           {
-            "name": "app-builder",
+            "name": "quran-app",
             "version": "1.0.0",
             "private": true,
             "dependencies": {
@@ -47,10 +47,10 @@ jobs:
           }
           PKG
 
-      - name: Install, add Android, apply icon, name, packageId, version, and signing
+      - name: Install, add Android, apply Quran icon, name, packageId, version, and signing
         env:
-          APP_NAME: ${{ github.event.inputs.app_name || 'مفكرتي' }}
-          APP_ID: ${{ github.event.inputs.app_id || 'com.skyfalcon.mynotes' }}
+          APP_NAME: ${{ github.event.inputs.app_name || 'القرآن الكريم' }}
+          APP_ID: ${{ github.event.inputs.app_id || 'com.skyfalcon.quran' }}
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
@@ -61,7 +61,7 @@ jobs:
           if echo "$RAW_ID" | grep -Eq '^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$'; then
             FINAL_ID="$RAW_ID"
           else
-            FINAL_ID="com.skyfalcon.mynotes"
+            FINAL_ID="com.skyfalcon.quran"
           fi
 
           cat << CAP > capacitor.config.json
@@ -81,8 +81,8 @@ jobs:
           const path = require("path");
           const zlib = require("zlib");
 
-          const appName = (process.env.APP_NAME || "مفكرتي").trim();
-          const appId = (process.env.APP_ID || "com.skyfalcon.mynotes").trim();
+          const appName = (process.env.APP_NAME || "القرآن الكريم").trim();
+          const appId = (process.env.APP_ID || "com.skyfalcon.quran").trim();
 
           const strPath = "android/app/src/main/res/values/strings.xml";
           if (fs.existsSync(strPath)) {
@@ -180,15 +180,30 @@ jobs:
             raw[y * (W * 4 + 1)] = 0;
             for (let x = 0; x < W; x++) {
               const t = (x + y) / (W + H);
-              let r = Math.round(29 * (1 - t) + 14 * t);
-              let g = Math.round(78 * (1 - t) + 165 * t);
-              let b = Math.round(216 * (1 - t) + 233 * t);
+              let r = Math.round(6 * (1 - t) + 16 * t);
+              let g = Math.round(78 * (1 - t) + 110 * t);
+              let b = Math.round(59 * (1 - t) + 82 * t);
               let a = 255;
+
               const dx = x - 96, dy = y - 96;
-              if (dx * dx + dy * dy <= 66 * 66) {
-                r = 255; g = 255; b = 255;
-                if (Math.abs(dy - 8) <= 6 && Math.abs(dx) <= 38) { r = 14; g = 116; b = 144; }
-                if (Math.abs(dx + 18) <= 5 && dy >= -24 && dy <= 14) { r = 16; g = 185; b = 129; }
+              const dist = Math.sqrt(dx * dx + dy * dy);
+              if (dist >= 68 && dist <= 73) {
+                r = 250; g = 204; b = 21;
+              }
+              if (Math.abs(dx) <= 44 && Math.abs(dy) <= 34) {
+                r = 254; g = 252; b = 232;
+                if (Math.abs(dx) <= 2 && Math.abs(dy) <= 30) {
+                  r = 202; g = 138; b = 4;
+                }
+                if (Math.abs(dy + 12) <= 2 && Math.abs(dx) >= 8 && Math.abs(dx) <= 34) {
+                  r = 16; g = 185; b = 129;
+                }
+                if (Math.abs(dy) <= 2 && Math.abs(dx) >= 8 && Math.abs(dx) <= 34) {
+                  r = 16; g = 185; b = 129;
+                }
+                if (Math.abs(dy - 12) <= 2 && Math.abs(dx) >= 8 && Math.abs(dx) <= 28) {
+                  r = 16; g = 185; b = 129;
+                }
               }
               const idx = y * (W * 4 + 1) + 1 + x * 4;
               raw[idx] = r; raw[idx + 1] = g; raw[idx + 2] = b; raw[idx + 3] = a;
